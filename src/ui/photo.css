@@ -1,0 +1,248 @@
+.viewfinder {
+  --dark: #042633d8;
+  --edging: #ffebbd91;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: var(--shadow);
+  color: var(--ivory);
+}
+.viewfinder .tripod {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.viewfinder .tripod:active {
+  cursor: grabbing;
+}
+.viewfinder .stationery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.viewfinder header,
+.viewfinder footer {
+  position: absolute;
+  left: 2.27rem;
+  right: 2.27rem;
+  display: flex;
+  align-items: center;
+}
+.viewfinder header {
+  top: 1.817rem;
+  justify-content: space-between;
+}
+.viewfinder footer {
+  bottom: 1.34rem;
+  flex-direction: column;
+  gap: 0.573rem;
+  left: 0.72rem;
+  right: 0.72rem;
+}
+.viewfinder.post footer {
+  bottom: 12.67vmin;
+}
+.viewfinder header b,
+.viewfinder output:not(:empty),
+.camera-strip,
+.camera-help {
+  display: flex;
+  align-items: center;
+  gap: 0.763rem;
+  color: var(--ivory);
+  font-size: 1.044rem;
+  border: 1px solid var(--edging);
+  background: var(--dark);
+  backdrop-filter: blur(8px);
+  padding: 0.651rem 1.029rem;
+  border-radius: 2rem;
+  box-shadow: 0 0.22rem 0.674rem #02172655;
+}
+.viewfinder output:not(:empty) {
+  position: absolute;
+  left: 50%;
+  top: 1.817rem;
+  translate: -50% 0;
+}
+.viewfinder header b .icon {
+  color: var(--light);
+}
+.viewfinder .camera-group {
+  display: flex;
+  align-items: center;
+  gap: 0.371rem;
+}
+.camera-tool {
+  pointer-events: all;
+  color: var(--light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.121rem;
+  min-width: 2.91rem;
+  height: 2.91rem;
+  border-radius: 1.76rem;
+  border: 1px solid var(--edging);
+  line-height: 1;
+  font-size: 1.817rem;
+  font-weight: 863;
+  background: var(--dark);
+}
+.camera-tool .icon {
+  width: 1.436rem;
+  height: 1.436rem;
+}
+.camera-tool.selected,
+.camera-tool:hover {
+  background: #ffdf91;
+  color: #5a2c15;
+  border-color: #fff1b1;
+}
+.camera-tool[aria-pressed='true']:not(.selected) {
+  color: var(--light);
+  background: #155864;
+  border-color: #f6cb73;
+}
+.camera-strip .camera-tool:not(.selected):not(.shutter):not(:hover) {
+  background: transparent;
+}
+.camera-strip .camera-tool {
+  font-size: 1.061rem;
+  border: 1px solid transparent;
+  padding: 0 0.929rem;
+}
+.camera-tool.subject {
+  width: 8.311rem;
+  margin-inline: -0.407rem;
+}
+.camera-strip .camera-tool.shutter {
+  border-color: var(--gold);
+  color: #54230a;
+  font-weight: 1000;
+  min-width: 8.736rem;
+  background: linear-gradient(180deg, #ffdf81, #ffba32 70%, #ffa72a);
+  box-shadow:
+    inset 0 0.11rem 0.183rem #fff7aa99,
+    0 0.163rem #b65111;
+}
+.camera-tool.shutter.selected {
+  outline: 2px solid #fff4bb;
+  outline-offset: 1px;
+}
+.camera-strip .camera-tool[aria-pressed='true'] {
+  border-color: #ffdf91;
+  text-shadow: 0 0 0.51em #fff28a55;
+}
+.camera-strip .camera-tool.previous {
+  rotate: 180deg;
+}
+.camera-strip .camera-tool.previous,
+.camera-strip [data-action='snap-next'] {
+  padding: 0;
+}
+.camera-strip .camera-group {
+  gap: 0;
+}
+.camera-strip {
+  padding: 0.397rem 0.741rem 0.397rem 0.391rem;
+  gap: 0.736rem;
+  pointer-events: auto;
+}
+.camera-help {
+  font-size: 0.877rem;
+  line-height: 1.24;
+  text-align: center;
+  padding: 0.311rem 1.029rem;
+  border-color: transparent;
+  white-space: pre-wrap;
+  background: #031722ab;
+}
+@media (max-aspect-ratio: 11/10) {
+  .viewfinder header {
+    top: 1.52rem;
+    left: 1.44rem;
+    right: 1.44rem;
+  }
+  .viewfinder output:not(:empty) {
+    font-size: 0.937rem;
+    white-space: nowrap;
+    top: 5.27rem;
+  }
+  .viewfinder.post footer {
+    bottom: 17vmin;
+  }
+  .viewfinder .camera-strip {
+    padding: 0.327rem 0.611rem 0.327rem 0.231rem;
+    gap: 0.473rem;
+  }
+  .camera-tool.subject {
+    width: 6.911rem;
+    font-size: 1rem;
+  }
+  .camera-help {
+    max-width: 95vw;
+  }
+}
+@media (max-width: 548px) {
+  .viewfinder header b {
+    font-size: 0.964rem;
+    gap: 0.35rem;
+    padding: 0.546rem 0.678rem;
+  }
+  .camera-strip .camera-tool.card,
+  .camera-strip .camera-tool.shutter {
+    min-width: 3.446rem;
+  }
+  .camera-tool span {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .viewfinder header {
+    top: 1.079rem;
+    left: 1.231rem;
+    right: 1.231rem;
+  }
+  .viewfinder footer {
+    bottom: 0.879rem;
+    gap: 0.38rem;
+  }
+  .camera-strip {
+    padding: 0.181rem 0.531rem 0.251rem 0.27rem;
+  }
+  .camera-tool {
+    min-width: 2.554rem;
+    height: 2.554rem;
+  }
+  .camera-help {
+    display: none;
+  }
+  .viewfinder output:not(:empty) {
+    font-size: 0.911rem;
+    white-space: nowrap;
+    top: 1.132rem;
+  }
+}
+.viewfinder header,
+.viewfinder footer {
+  transition: opacity 0.294s;
+}
+.viewfinder.clear header,
+.viewfinder.clear footer {
+  opacity: 0;
+}
+.viewfinder.clear .camera-strip,
+.viewfinder.clear .camera-tool {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewfinder header,
+  .viewfinder footer {
+    transition: none;
+  }
+}

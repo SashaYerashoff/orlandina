@@ -1,0 +1,182 @@
+.cinema {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, #290b162e);
+}
+.cinema header {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1.13rem, env(safe-area-inset-right));
+}
+.cinema button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.623rem;
+  min-height: 2.79rem;
+  min-width: 2.79rem;
+  color: #ffe8b5;
+  padding: 0.62rem;
+  border: 1px solid #fff4bb66;
+  background: #032530b8;
+  border-radius: 4rem;
+  box-shadow: var(--rim);
+  font-size: 1.04rem;
+  font-weight: 892;
+  backdrop-filter: blur(0.28em);
+  transition:
+    color 0.153s,
+    background 0.153s,
+    scale 0.1s;
+}
+.cinema header button {
+  opacity: 0.63;
+  font-size: 0.81rem;
+}
+.cinema button:hover,
+.cinema button:focus-visible {
+  color: white;
+  background: #1a635d;
+  opacity: 1;
+}
+.cue,
+.playback {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  left: 50%;
+  bottom: max(4.31%, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.cue button {
+  padding: 0.739rem 1.409rem;
+  min-height: 3.47rem;
+  font-size: 1.142rem;
+  background: linear-gradient(#12525cde, #0c333fee);
+  color: #fff3c9;
+  border: 0.116rem solid #ffdc8c;
+  box-shadow:
+    var(--rim),
+    0 0.48rem 1.06rem #38140680;
+}
+.cue .paw {
+  color: #ffd05c;
+  width: 1.476em;
+}
+.cue kbd {
+  font-size: 0.865em;
+  margin-right: 0.116rem;
+}
+.cue i {
+  display: flex;
+  gap: 0.38rem;
+  margin-left: 0.279rem;
+}
+.cue b {
+  width: 0.42rem;
+  height: 0.42rem;
+  transform: rotate(45deg);
+  background: #fff5be57;
+  border: 1px solid #fff4cc73;
+  border-radius: 0.033rem;
+}
+.cue b.on {
+  background: #ffcb54;
+  box-shadow: 0 0 0.354em #ed8908;
+}
+.cue.wait {
+  opacity: 0.418;
+}
+.playback {
+  left: auto;
+  right: 1.26rem;
+  transform: none;
+  gap: 0.651rem;
+}
+.playback.review {
+  width: min(43rem, 94vw);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 0.38rem;
+  border-radius: 4rem;
+  background: #052732a8;
+  backdrop-filter: blur(0.46em);
+}
+.playback input {
+  flex: 1;
+  min-width: 1rem;
+  height: 2.71rem;
+  accent-color: #ffc350;
+  cursor: ew-resize;
+}
+.playback [data-cue='speed'] {
+  width: 5.11rem;
+  padding: 0.54rem 0.913rem;
+  font-size: 0.971rem;
+}
+.film-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--teal);
+  padding: 2rem;
+  color: var(--ivory);
+  border: 1px solid var(--gold);
+  border-radius: 1.26rem;
+  text-align: center;
+}
+.film-error button {
+  display: flex;
+  margin: 1.4rem auto 0;
+}
+
+.cinema .follow {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.39rem;
+  pointer-events: auto;
+}
+.cinema .follow button {
+  height: 2.61rem;
+  min-height: 0;
+  min-width: 2.616rem;
+  font-size: 0.941rem;
+  background: #052732c1;
+}
+.cinema .follow button:hover {
+  background: #236e7a;
+}
+.cinema .follow button[data-cue='camera'] {
+  width: 10rem;
+}
+.cinema .follow [data-cue='previous'] svg {
+  transform: rotate(180deg);
+}
+.cinema .follow.focused button[data-cue='camera'] {
+  color: #44231a;
+  background: #ffca53;
+}
+.cinema .follow .arrow {
+  width: 1.021rem;
+}
+@media (max-width: 413px) {
+  .cinema .follow {
+    left: 1.21rem;
+    transform: none;
+  }
+  .cinema .follow button {
+    font-size: 0.886rem;
+  }
+  .cinema .follow button[data-cue='camera'] {
+    width: 9.66rem;
+  }
+}

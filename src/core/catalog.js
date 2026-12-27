@@ -1,0 +1,107 @@
+export const SEASONS = [
+  {
+    id: 0,
+    key: 'riga',
+    season: 'Весна',
+    place: 'Рига',
+    country: 'Латвия',
+    stage: 'Над крышами Риги',
+    model: 'Маленькая Рига',
+    boss: 'Чайка с характером',
+    color: 0xf4859d,
+    ink: '#be4758',
+    sky: 0x79cfff,
+    haze: 0xffe6d7,
+    sun: 0xffead2,
+    count: 361,
+  },
+  {
+    id: 1,
+    key: 'egypt',
+    season: 'Лето',
+    place: 'Египет',
+    country: 'Египет',
+    stage: 'В тени сфинкса',
+    model: 'Тайна пирамиды',
+    boss: 'Его бинтейшество',
+    color: 0xffbf50,
+    ink: '#b5671f',
+    sky: 0x70c7f5,
+    haze: 0xffdfa6,
+    sun: 0xffe3bd,
+    count: 385,
+  },
+  {
+    id: 2,
+    key: 'japan',
+    season: 'Осень',
+    place: 'Япония',
+    country: 'Япония',
+    stage: 'Следы на гравии',
+    model: 'Сад красного клёна',
+    boss: 'Манэки-нэко',
+    color: 0xff7048,
+    ink: '#b0412c',
+    sky: 0xeac3b6,
+    haze: 0xfde5d7,
+    sun: 0xffdebc,
+    count: 401,
+  },
+  {
+    id: 3,
+    key: 'lapland',
+    season: 'Зима',
+    place: 'Лапландия',
+    country: 'Финляндия',
+    stage: 'До первой печки',
+    model: 'Поезд на Рождество',
+    boss: 'Упаковщик № 9',
+    color: 0x7ce6fc,
+    ink: '#167696',
+    sky: 0x102350,
+    haze: 0x5775b0,
+    sun: 0xbadfff,
+    count: 421,
+  },
+]
+export const AWARDS = {
+  gravity: ['Gravity Works', 'Впервые столкнуть предмет со стола.'],
+  ruin: ['The Art of Destruction', 'Разобрать собранный набор одним ударом лапы.'],
+  damage: ['Financial Damage', 'Разбить два набора подряд.'],
+  brain: ['Not a Single Brain Cell', 'Трижды свалиться с одной и той же платформы.'],
+  queen: ['Long Live the Queen', 'Победить фараона.'],
+  water: ['I Hate Water', 'Пройти от первой крыши до чайки с сухими лапами.'],
+  answer: ['42', 'Найти единственную деталь, которая никогда не теряется.'],
+  bricks: ['I Find Your Lack of Bricks Disturbing', 'Оставить на полке меньше половины деталей.'],
+  final: ["This Is Why We Can't Have Nice Things", 'Сбросить на пол все четыре времени года.'],
+  odyssey: ['Кошачья одиссея', 'Узнать, кто первым обошёл монолит.'],
+  zen: ['Собственное видение', 'Поскрести гравий лапой и закружиться на том же участке сада.'],
+  contact: ['Есть контакт', 'Получить посылку с орбиты во время поездки по Лапландии.'],
+  snowball: ['Игры на свежем воздухе', 'Выиграть перестрелку со снеговиком его же снежком.'],
+  ally: ['Сбой сортировки', 'Разбудить Тюка в рождественской мастерской.'],
+  signature: ['Кисти не нужны', 'Оставить на паркете следы трёх разных красок.'],
+  curtain: ['Все места свободны', 'Сбросить с полок все двенадцать стульев.'],
+  delivery: ['Доставка до кресла', 'Принести себя Маз в коробке.'],
+  bells: ['Кошачий перезвон', 'Найти и раскачать лапой все четыре колокольчика.'],
+  pilot: ['Самоходная лежанка', 'Проехать на спине рижского пылесоса.'],
+  chairs: ['Первый ряд', 'Найти все миниатюрные стулья.'],
+}
+export const CLOTHES = {
+  sweater: ['Вязаный свитер', 0.57],
+  hat: ['Шапочка', 0.77],
+  festive: ['Праздничная кофта', 0.45],
+  blanket: ['Тёплый плед', 0.29],
+  cosmic: ['Звёздный капитан', 0.36],
+  towel: ['Легендарное полотенце', 0.5],
+  panama: ['Панамка', 1],
+}
+export const CHAIR_COUNT = 3
+export function hash(n) {
+  let t = Math.imul(n ^ (n >>> 16), 0x21f0aaad)
+  t = Math.imul(t ^ (t >>> 15), 0x735a2d97)
+  return ((t ^ (t >>> 15)) >>> 0) / 4294967296
+}
+export function randomSeed(seed) {
+  return () => hash(seed++)
+}
+export const SAVE_ID = 'orlandina:collection:v1'

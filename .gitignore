@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.work/
+release/*
+!release/Orlandina.html
+*.log
+__pycache__/
+*.pyc
+
+# Local design notes, references and video production
+/design/
+/references/
+/PROGRESS.md
+/README.local.md
+/tools/film.mjs
+/tools/highlight.mjs
+*.mp4
+*.mov
+.env
+.env.*
