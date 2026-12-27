@@ -70,7 +70,9 @@ export function windUp(stage, m, i, d, dt) {
   if (!bot.air && age > 0.643) {
     const next = bot.f.index + 1
     if (next === 21 && p.z < m.z - 0.71) leap(bot, level.route[21], time, 0.848, 2.104)
-    if (next === 22 && p.z < level.route[21].z - 2.106) leap(bot, level.last, time, 1.137, 2.72)
+    if (next >= 22 && level.route[next] && p.z < bot.f.z - 2.106) {
+      leap(bot, level.route[next], time, 1.137, 2.72)
+    }
     if (bot.air) emit('helperHop')
   }
   const h = bot.air

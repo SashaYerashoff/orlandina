@@ -19,6 +19,8 @@ export class FollowCamera {
     this.cut = true
     this.pitch = this.yaw = this.zoom = this.bossMix = this.returnTime = this.shake = 0
     this.floor =
+      this.post =
+      this.flight =
       this.detour =
       this.portrait =
       this.pirouette =
@@ -310,18 +312,39 @@ export class FollowCamera {
       target.z += 2.188 * (1 - cos(angle))
       target.y += this.launch * (raised * (japan ? 0.397 : 0.352) - 0.36)
       // Lean into the outer lane to show both the next landing and the exit.
-      const walk = level.walk
-      const step = p.lastGround.walk
+      const step = p.lastGround.walk ?? p.lastGround.lane
+      const walk = step?.lane ?? level.walk
+      const forkDir = allowed ? (p.lastGround.fork?.dir ?? 0) : 0
+      this.post = this.cut ? forkDir : damp(this.post, forkDir, 5.929, dt)
+      if (allowed && abs(this.post) > 0.001) {
+        at.x -= this.post * 0.887
+        at.y += abs(this.post) * 0.624
+        at.z += abs(this.post) * 0.795
+        target.x += this.post * (0.831 + narrow * 0.529)
+      }
       const touring = step && allowed && !stage.boss.fighting
       this.detour = this.cut ? (touring ? 1 : 0) : damp(this.detour, touring ? 1 : 0, 5.1, dt)
       if (this.detour > 0.001 && allowed) {
         const u = this.detour
-        const next = step ? (walk.pads[step.n + 1] ?? walk.to) : p.lastGround
+        const next = step ? (walk.pads[(step.n ?? step.k) + 1] ?? walk.to) : p.lastGround
         const direction = clamp(next.x - p.x, -3, 3)
         at.x = mix(at.x, p.x - 1.42 * walk.dir, u)
         at.y += u * (0.65 + narrow * 0.61)
         target.x = mix(target.x, p.x + 0.45 * direction + 0.236 * walk.dir, u)
         target.z = mix(target.z, p.z - 2.37, u)
+      }
+      const glide = stage.flight && allowed ? 1 : 0
+      this.flight = this.cut ? glide : damp(this.flight, glide, 6.17, dt)
+      if (allowed && this.flight > 0.001) {
+        const u = this.flight,
+          bank = stage.flight?.dir ?? 0
+        at.x = mix(at.x, p.x + bank * 0.688, u)
+        at.y = mix(at.y, p.y + 3.173 + narrow * 0.759, u)
+        at.z = mix(at.z, p.z + 5.459 + 1.23 * narrow, u)
+        target.x = mix(target.x, p.x - 0.483 * bank, u)
+        target.y = mix(target.y, p.y + 0.357, u)
+        target.z = mix(target.z, p.z - 3.758, u)
+        fov += 3.71 * u
       }
       if (stage.id === 0) {
         const riding = allowed && p.clean?.seated ? 1 : 0

@@ -11,6 +11,7 @@ import { Sound } from './audio.js'
 import { FollowCamera } from './camera.js'
 import { SEASONS } from './catalog.js'
 import { Loft } from '../play/loft.js'
+import { express } from '../play/express.js'
 import { Journey } from '../play/journey.js'
 import { makeCat } from '../cat/rig.js'
 import { TravelLens } from '../art/look.js'
@@ -23,7 +24,7 @@ import { Hud } from '../ui/hud.js'
 import { Cinema } from '../ui/cinema.js'
 const DT = 1 / 120
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
-const bookTabs = ['book', 'outfits', 'controls', 'awards']
+const { bookTabs } = panels
 
 export class Game {
   constructor() {
@@ -164,6 +165,7 @@ export class Game {
       this.pages.push({
         page: menu.page,
         chosen: this.chosen,
+        stampId: this.stampId,
         active: menu.buttons[menu.selected]?.dataset.action,
       })
     if (page === 'title' || page === 'pause') this.pages = []
@@ -171,6 +173,12 @@ export class Game {
     const show = (html, active, overlay) => menu.show(page, html, selected ?? active, overlay)
     if (page === 'title') show(panels.mainMenu(profile), 'home', false)
     else if (page === 'pause') show(panels.pauseScreen(stage), 'resume')
+    else if (page === 'express')
+      show(
+        panels.expressScreen(profile, this.ghost !== false),
+        'startRace-' + (this.raceId ?? Math.max(0, stage?.id ?? 0)),
+      )
+    else if (page === 'finishRace') show(panels.finishRaceScreen(stage), 'startRace-' + stage.id)
     else if (page === 'settings') show(panels.settingsScreen(profile))
     else if (page === 'saves') {
       show(panels.savesScreen(profile, this.albums), 'export')
@@ -184,7 +192,11 @@ export class Game {
     else if (bookTabs.includes(page)) {
       const active =
         page === 'outfits' ? 'wear-' + (profile.data.outfit || 'none') : page === 'book' ? 'details-0' : page
-      show(panels.bookScreen(profile, page, input), active)
+      if (page === 'stamps') this.stampId ??= Math.max(0, stage?.id ?? 0) * 3
+      show(
+        panels.bookScreen(profile, page, input, stage, this.stampId),
+        page === 'stamps' ? 'stamp-' + this.stampId : active,
+      )
     } else if (page === 'model') {
       show(galleryPanel(profile, this.chosen), 'glass-play', false)
       this.gallery = new Showcase(this, this.chosen)
@@ -235,8 +247,10 @@ export class Game {
     const prev = this.pages.pop()
     if (prev) {
       this.chosen = prev.chosen
+      this.stampId = prev.stampId
       this.open(prev.page, prev.active, true)
-    } else if (this.phase === 'play') this.resume()
+    } else if (this.stage?.sprint?.done) this.travel(-1)
+    else if (this.phase === 'play') this.resume()
     else if (this.phase === 'title') this.open('title')
     else if (this.phase === 'smash') this.continueShow()
     else if (this.phase === 'result') this.leaveShow()
@@ -271,7 +285,8 @@ export class Game {
         if (this.phase === 'play') this.open('photo')
         break
       case 'sense':
-        if (this.phase === 'play' && !this.menu.open && this.hud.sense(this.stage)) this.audio.event('sniff')
+        if (this.phase === 'play' && !this.menu.open && !this.stage.sprint && this.hud.sense(this.stage))
+          this.audio.event('sniff')
         break
       case 'snap':
         this.photo?.action(which)
@@ -297,6 +312,11 @@ export class Game {
       case 'replayCheck':
         this.open(cmd)
         break
+      case 'stamp':
+        this.stampId = selected
+        this.open('stamps', cmd, this.menu.page === 'stamps')
+        break
+      case 'stamps':
       case 'controls':
       case 'book':
       case 'awards':
@@ -311,6 +331,20 @@ export class Game {
         break
       case 'back':
         this.back()
+        break
+      case 'express':
+        this.raceId = Number.isInteger(selected) ? selected : Math.max(0, this.stage?.id ?? this.raceId ?? 0)
+        this.open('express')
+        break
+      case 'toggleEcho':
+        this.ghost = this.ghost === false
+        this.open('express', 'toggleEcho', true)
+        break
+      case 'startRace':
+        if (SEASONS[selected]) {
+          this.raceId = selected
+          this.travel(selected, false, express(selected, this.profile, this.emit, this.ghost !== false))
+        }
         break
       case 'travel':
       case 'start':
@@ -512,6 +546,7 @@ export class Game {
   signal(name, arg) {
     this.audio.event(name, arg)
     this.hud.event(name, arg)
+    if (name === 'postage') this.stampId = arg.index
     this.view?.event?.(name, arg)
     switch (name) {
       case 'badge':
@@ -551,6 +586,10 @@ export class Game {
         break
       case 'music':
         this.audio.play(arg.name, arg.fade, arg.loop, arg.record)
+        break
+      case 'finishRace':
+        this.pages = []
+        this.open('finishRace')
         break
       case 'bossIntro':
         this.audio.play('boss')
@@ -599,11 +638,11 @@ export class Game {
         break
       }
       if (input.book) {
-        this.open('book')
+        this.open(this.stage.sprint ? 'express' : 'book')
         break
       }
       if (input.mute) this.action('mute')
-      if (input.reset || input.next) this.action('sense')
+      if (!this.stage.sprint && (input.reset || input.next)) this.action('sense')
       if (input.center) {
         this.follow.yaw = this.follow.pitch = this.follow.zoom = 0
       }

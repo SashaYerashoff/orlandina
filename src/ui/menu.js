@@ -1,3 +1,6 @@
+import { medalNames, clockText, deltaText, podium, hz, scoreTicks, tier } from '../core/records.js'
+import { postAlbum } from './postcards.js'
+import { stampCount } from '../play/airmail.js'
 import { progress } from '../core/backup.js'
 import { sections } from '../play/atlas.js'
 import { assetURL } from '../core/assets.js'
@@ -66,6 +69,7 @@ export function mainMenu(profile) {
     '"></h1>' +
     '<nav class="actions">' +
     row('home', more ? 'Продолжить' : 'Начать игру', 'go', 'primary') +
+    row('express', 'Экспресс', 'timer') +
     row('free', 'Свободное разрушение', 'brick') +
     row('book', 'Альбом', 'book') +
     row('settings', 'Настройки', 'settings') +
@@ -73,6 +77,20 @@ export function mainMenu(profile) {
   )
 }
 export function pauseScreen(stage) {
+  if (stage.sprint)
+    return trim(
+      'Экспресс',
+      '<nav class="actions">' +
+        row('resume', 'Продолжить', 'go', 'primary') +
+        row('startRace-' + stage.id, 'Начать заново', 'rewind') +
+        row('express-' + stage.id, 'Выбрать трассу', 'timer') +
+        row('reset', 'К флажку', 'flag') +
+        row('settings', 'Настройки', 'settings') +
+        row('home', 'В мансарду', 'home') +
+        '</nav>',
+      SEASONS[stage.id].place + ' · ' + clockText(stage.sprint.score),
+      'small',
+    )
   const home = stage.id < 0
   return trim(
     'Пауза',
@@ -273,22 +291,27 @@ function controlRows(controls) {
   ]
   return rows.map(([k, label]) => '<p><kbd>' + k + '</kbd>' + label + '</p>').join('')
 }
-export function bookScreen(profile, page, controls) {
-  const tabs = [
-    ['book', 'Наборы', 'brick'],
-    ['awards', 'Достижения', 'trophy'],
-    ['outfits', 'Гардероб', 'coat'],
-    ['controls', 'Управление', 'paw'],
-  ]
+const categories = [
+  ['book', 'Наборы', 'brick'],
+  ['stamps', 'Марки', 'letter'],
+  ['awards', 'Достижения', 'trophy'],
+  ['outfits', 'Гардероб', 'coat'],
+  ['controls', 'Управление', 'paw'],
+]
+export const bookTabs = categories.map((t) => t[0])
+export function bookScreen(profile, page, controls, stage, stampId) {
   const nav =
     '<div class="tabbar">' +
-    tabs
+    categories
       .map(([id, label, img]) => act(id, icon(img) + label, 'tab' + (id === page ? ' current' : '')))
       .join('') +
     '</div>'
   const p = profile.data
   let content = ''
   switch (page) {
+    case 'stamps':
+      content = postAlbum(profile, stage, stampId)
+      break
     case 'outfits': {
       const option = (id) => {
         const isOn = id === p.outfit
@@ -427,7 +450,7 @@ export function seasonScreen(profile, id, allowTravel) {
   )
 }
 export function routeScreen(profile, id, stage) {
-  const travel = !!stage && (stage.id === id || stage.id < 0)
+  const travel = !!stage && !stage.sprint && (stage.id === id || stage.id < 0)
   const local = stage?.id === id
   const w = profile.data.worlds[id]
   const active = local ? stage.checkpoint : w.checkpoint
@@ -450,6 +473,14 @@ export function routeScreen(profile, id, stage) {
             c.clothes ? icon('coat') + c.clothes : '',
             c.gold ? icon('star') : '',
             c.bell ? icon('bell') : '',
+            c.mail
+              ? '<span class="mail-note ' +
+                (c.mail.got ? 'done' : '') +
+                '">' +
+                icon('letter') +
+                (c.mail.got ? icon('check') : '') +
+                '</span>'
+              : '',
           ].join('')
         : ''
       const counter = c.accessible ? icon('brick') + ' ' + c.here : ''
@@ -463,6 +494,13 @@ export function routeScreen(profile, id, stage) {
           c.name +
           '</b>' +
           (c.clue ? '<small>' + c.clue + '</small>' : '') +
+          (c.mail && !c.mail.got
+            ? '<small class="mail-clue">За маркой «' +
+              c.mail.name +
+              '» ' +
+              (c.mail.dir > 0 ? 'направо' : 'налево') +
+              '</small>'
+            : '') +
           '</span>' +
           '<i class="spots">' +
           notes +
@@ -491,6 +529,13 @@ export function routeScreen(profile, id, stage) {
       description +
       '</p>' +
       (pathHint ? '<span class="bellHint">' + icon('bell') + ' ' + pathHint + '</span>' : '') +
+      row(
+        'stamp-' + (id * 3 + Math.max(0, rows.find((c) => c.mail && !c.mail.got)?.mail?.n ?? 0)),
+        'Марки Маз · ' + stampCount(w) + ' / 3',
+        'letter',
+        'post-link',
+      ) +
+      (travel ? row('express-' + id, 'Экспресс', 'timer', 'post-link') : '') +
       '</div><div class="stops">' +
       items +
       '</div></div>' +
@@ -696,8 +741,8 @@ export class Menu {
     if (panel && rightStick && dt)
       panel.scrollTop += rightStick * dt * Math.max(420, panel.clientHeight * 1.56)
     if (v.back) return this.go('back')
-    if (v.book && this.page !== 'film')
-      return this.go(['controls', 'outfits', 'awards', 'book'].includes(this.page) ? 'back' : 'book')
+    if (v.book && this.page !== 'film' && this.page !== 'finishRace')
+      return this.go(bookTabs.includes(this.page) ? 'back' : 'book')
     if (v.mute) return this.act('mute')
     const btn = this.buttons[this.selected]
     if (!btn) return
@@ -709,8 +754,10 @@ export class Menu {
       return this.act(btn.dataset.action, direction)
     }
     if (v.prev || v.next) {
-      const tabs = ['book', 'awards', 'outfits', 'controls']
-      if (tabs.includes(this.page)) return this.act(tabs[(tabs.indexOf(this.page) + direction + 4) % 4])
+      if (bookTabs.includes(this.page))
+        return this.act(
+          bookTabs[(bookTabs.indexOf(this.page) + direction + bookTabs.length) % bookTabs.length],
+        )
     }
     if (!horizontal && (v.up || v.down)) {
       if (this.page === 'settings') {
@@ -757,4 +804,110 @@ export class Menu {
       this.select(closest)
     }
   }
+}
+
+const medal = (i) => '<i class="prize rank-' + i + '">' + icon(i === 3 ? 'flag' : 'trophy') + '</i>'
+const medals = (id) =>
+  '<span class="race-goals">' +
+  podium[id]
+    .map(
+      (s, i) =>
+        '<span title="' + medalNames[i] + '">' + medal(i) + clockText(s * hz).slice(0, -3) + '</span>',
+    )
+    .join('') +
+  '</span>'
+export function expressScreen(profile, echo) {
+  const cards = SEASONS.map(({ place }, id) => {
+    const best = profile.data.races[id]
+    const score = best ? scoreTicks(best) : 0
+    const record = best ? medal(tier(id, score)) + clockText(score) : icon('timer') + ' Нет рекорда'
+    return act(
+      'startRace-' + id,
+      tile(id) +
+        '<span class="race-entry"><b>' +
+        place +
+        '</b><span class="best-time">' +
+        record +
+        '</span>' +
+        medals(id) +
+        '</span>' +
+        icon('go'),
+      'circuit',
+      'aria-label="Старт · ' + place + '"',
+    )
+  }).join('')
+  return trim(
+    'Экспресс',
+    '<p class="race-copy">От старта до арены на время. Таймер ждёт первого шага. Пролети без промахов, чтобы снять 3, 4 или 5 секунд за рейс.</p>' +
+      '<div class="circuits">' +
+      cards +
+      '</div>' +
+      '<div class="race-footer">' +
+      act(
+        'toggleEcho',
+        icon(echo ? 'check' : 'timer') + ' След рекорда · ' + (echo ? 'вкл.' : 'выкл.'),
+        'tab' + (echo ? ' current' : ''),
+        'aria-pressed="' + echo + '"',
+      ) +
+      '<small>Загадки решены, боссы отдыхают. Сюжет и коллекция сохранятся как были.</small></div>',
+    'Четыре сезона · гонка на время',
+    'timetrial',
+  )
+}
+
+export function finishRaceScreen(stage) {
+  const r = stage.sprint,
+    id = stage.id
+  const rank = tier(id, r.score)
+  const detail = r.best
+    ? 'Предыдущий рекорд · ' +
+      clockText(scoreTicks(r.best)) +
+      ' (' +
+      deltaText(r.score - scoreTicks(r.best)) +
+      ')'
+    : 'Первая попытка на этой трассе'
+  const lines = [...r.splits, r.score]
+    .map((t, j) => {
+      const old = r.best && (j === 3 ? scoreTicks(r.best) : r.best.splits[j])
+      const dif = old === null ? '' : deltaText(t - old)
+      return (
+        '<div><b>' +
+        (j + 1) * 25 +
+        '%</b><span>' +
+        clockText(t) +
+        '</span><small class="' +
+        (old >= t ? 'gain-time' : '') +
+        '">' +
+        dif +
+        '</small></div>'
+      )
+    })
+    .join('')
+  return trim(
+    r.faster ? 'Личный рекорд!' : 'Финиш',
+    '<div class="race-final"><div class="podium">' +
+      medal(rank) +
+      '<b>' +
+      medalNames[rank] +
+      '</b>' +
+      '<strong>' +
+      clockText(r.score) +
+      '</strong><span>В пути ' +
+      clockText(r.ticks) +
+      (r.bonus ? ' · Почта −' + r.bonus + ' с' : ' · Падений ' + r.falls) +
+      '</span>' +
+      medals(id) +
+      '</div><div class="splits">' +
+      lines +
+      '</div></div>' +
+      '<p class="race-delta">' +
+      detail +
+      '</p><nav class="race-footer">' +
+      row('startRace-' + id, 'Ещё раз', 'rewind', 'primary') +
+      row('express-' + id, 'Все трассы', 'timer') +
+      row('home', 'В мансарду', 'home') +
+      '</nav>',
+    'Экспресс · ' + SEASONS[id].place,
+    'timetrial',
+  )
 }

@@ -326,7 +326,7 @@ export function movePlayer(p, level, i, dt, emit = () => {}) {
     if (!p.floor && !p.coyote && p.remaining === 2) p.remaining = 1
     if (p.remaining > 0) {
       const isDouble = p.remaining === 1
-      p.vy = isDouble ? SECOND : LAUNCH
+      p.vy = isDouble ? SECOND : oldFloor?.kind === 'drum' ? LAUNCH + 1.15 : LAUNCH
       leaveFloor(p, isDouble)
       p.remaining--
       p.coyote = 0

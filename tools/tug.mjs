@@ -79,13 +79,16 @@ export function testTug(trace = false, offset = 0) {
         stats.min = min(stats.min, v.y - b.base)
         stats.peak = max(stats.peak, v.y - b.base)
       }
-      stats.cloth = max(stats.cloth, v.fromBufferAttribute(pos, 5).distanceTo(tail.start))
+      stats.cloth = max(
+        stats.cloth,
+        v.fromBufferAttribute(pos, 5).add(tail.cloth.position).distanceTo(tail.start),
+      )
       stats.sample++
     }
     if (!r.held || r.age < 0.12) continue
     for (const l of cat.legs.slice(0, 2))
       stats.carpus = max(stats.carpus, abs((l.solution.flexion * 180) / PI))
-    const end = v.fromBufferAttribute(pos, pos.count - 6)
+    const end = v.fromBufferAttribute(pos, pos.count - 6).add(tail.cloth.position)
     stats.frames++
     stats.angle = max(stats.angle, end.distanceTo(tail.mouth))
   }

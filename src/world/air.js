@@ -46,7 +46,7 @@ function horizon(scene, site) {
            uv.y+=.012*band*sin(uv.x*33.+elapsed*.59);
         }
         #ifdef RIGA
-           uv.y-=.107;
+           uv.y-=.039;
         #endif
         uv.x=1.-abs(mod(uv.x,2.)-1.);
         vec3 horizon=texture2D(picture,clamp(uv,vec2(.003),vec2(.997))).rgb;
@@ -54,6 +54,7 @@ function horizon(scene, site) {
         horizon=mix(horizon,sky,smoothstep(.86,1.08,uv.y));
         #ifdef RIGA
            horizon=mix(horizon,pow(horizon,vec3(1.47,1.21,.813))*vec3(.963,1.08,1.46),smoothstep(.42,.674,uv.y));
+           horizon=mix(horizon,haze,.657*(1.-smoothstep(.374,.748,uv.y)));
         #endif
         #ifdef AUTUMN
            horizon=mix(horizon,vec3(.596,.688,.777),.64*(1.-smoothstep(-.05,.247,n.y)));
@@ -73,7 +74,7 @@ function horizon(scene, site) {
   o.castShadow = o.receiveShadow = false
   return mat.uniforms
 }
-export function outdoors(scene, site, quality) {
+export function outdoors(scene, site, quality, yard) {
   const id = site.id
   scene.background = color(site.sky)
   const sky = horizon(scene, site)
@@ -144,7 +145,8 @@ export function outdoors(scene, site, quality) {
     sky.shift.value = (id === 0 ? -0.086 : 0.014) + p.x * 0.0062 + p.z * 0.00041
     if (id === 3) {
       winterWind(p.t)
-      const u = smooth((-p.z - 203.437) / 6.962)
+      const courtyard = smooth((yard.near - p.z + 2.7) / 8) * smooth((p.z - yard.far + 2.7) / 8)
+      const u = smooth((-p.z - 203.437) / 6.962) * (1 - courtyard)
       sky.cavern.value = u
       scene.fog.color.copy(hazeSky).lerp(hazeRoom, u)
       scene.fog.near = lerp(16.87, 9.326, u)
@@ -204,6 +206,7 @@ function petalGeometry() {
 }
 export class Weather {
   constructor(scene, id, quality, level) {
+    this.yard = level.yard
     this.factory = id === 3 ? level.route[19].z + level.route[19].d / 2 + 0.817 : null
     this.shelters = id === 3 ? level.route.filter((f) => ['cabin', 'sauna'].includes(f.kind)) : null
     this.id = id
@@ -250,7 +253,13 @@ export class Weather {
       node.position.set(x + p.x, y + p.lastGround.origin.y, z + p.z)
       const dist = x * x + z * z
       let size = it.size * Math.min(1, Math.max(0, (dist - 1.11) * 0.097))
-      if (this.factory != null) size *= smooth((node.position.z - this.factory + 0.971) / 1.266)
+      if (this.factory != null) {
+        const z = node.position.z
+        size *= Math.max(
+          smooth((z - this.factory + 0.971) / 1.266),
+          smooth((this.yard.near - z) / 1.9) * smooth((z - this.yard.far) / 1.9),
+        )
+      }
       if (this.shelters && y < 6.87)
         for (const f of this.shelters) {
           const dz = Math.abs(node.position.z - f.z) - f.d * 0.5

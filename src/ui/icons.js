@@ -1,6 +1,8 @@
 const paw =
   '<ellipse cx="9.3" cy="5.8" rx="2.58" ry="3.85" transform="rotate(-9 9 6)"/><ellipse cx="16" cy="6.1" rx="2.58" ry="3.85" transform="rotate(13 17 6)"/><ellipse cx="3.7" cy="10.9" rx="2.17" ry="3.2" transform="rotate(-21 4 11)"/><ellipse cx="21" cy="11.4" rx="2.17" ry="3.2" transform="rotate(24 21 12)"/><path d="M5.2 19.3c0-3.1 3.9-8.1 7-8.1 3.4 0 7.3 5.2 7.3 8.3 0 2.4-2.8 3.2-5 2.2-1.6-.7-2.9-.7-4.7.1-2.5.9-4.6-.1-4.6-2.5z"/>'
 const art = {
+  timer:
+    '<path d="M9 2h6m-3 0v3m6 2 2-2" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="8.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11 10 1 4 5-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
   bell: '<path d="M4 17c3-4 1-12 8-12s5 8 8 12H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="3.5" r="1.9"/><path d="M9 19h6a3 3 0 0 1-6 0"/>',
   camera:
     '<path d="M3 7h3.5L9 3.8h6L17.5 7H21q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1Z" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="10" r="1"/>',
@@ -16,6 +18,8 @@ const art = {
     '<path d="M4.6 8.6A8.3 8.3 0 1 1 4 15M3.3 3.7l.5 6 6.1-.9M12 7v5l3 2" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>',
   center:
     '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/>',
+  letter:
+    '<rect x="1" y="4" width="22" height="16" rx="3" fill="#fff1d2"/><path d="M1 18l9-8h4l9 8M2 5l10 9L22 5" stroke="#984532" stroke-width="1.45" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.1" fill="#df3825"/><circle cx="12" cy="13" r="1.6" fill="#fcba37"/>',
   lens: '<circle cx="10" cy="10" r="7" stroke-width="2.4" fill="none" stroke="currentColor"/><path d="m15 15 6 6M6.5 10h7M10 6.5v7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
   flag: '<path d="M5 22V2" stroke="currentColor" fill="none" stroke-width="2.35" stroke-linecap="round"/><path d="M5 3c5-3 10 4 16 .3v10c-6 4-11-3-16 0Z"/>',
   check:

@@ -1,3 +1,5 @@
+import { districtNames } from './districts.js'
+import { stamped } from './airmail.js'
 import { bellFound } from './bells.js'
 import { makeCourse } from './routes.js'
 import { MISSING, BUILT, IN_LOFT } from '../core/collection.js'
@@ -10,11 +12,11 @@ const sectionNames = [
     'Балконы модерна',
     'Трамваи и Верманский парк',
     'Переулки Старого города',
-    'Крыша у моря',
+    ...districtNames[0],
   ],
-  ['Пески и оазис', 'Подземная галерея', 'Долина статуй', 'Залы фараона'],
-  ['Пруд с карпами', 'Верхний храм', 'Камни в тумане', 'Ворота удачи'],
-  ['Тропа к сауне', 'Лесные огни', 'Ночной поезд', 'Ледяное озеро', 'Мастерская Санты'],
+  ['Пески и оазис', 'Подземная галерея', 'Долина статуй', ...districtNames[1]],
+  ['Пруд с карпами', 'Верхний храм', 'Камни в тумане', ...districtNames[2]],
+  ['Тропа к сауне', 'Лесные огни', 'Ночной поезд', 'Ледяное озеро', ...districtNames[3]],
 ]
 const clue = {
   crate: 'Ударь лапой по деревянному ящику.',
@@ -27,6 +29,14 @@ const clue = {
   gold: 'За золотой деталью к боссу.',
 }
 const places = {
+  market: 'у торговых рядов',
+  pier: 'на причале',
+  freight: 'на подъёмнике',
+  landing: 'на берегу Нила',
+  boat: 'на палубе',
+  yatai: 'у лавки с фонарями',
+  drum: 'на барабане',
+  sorting: 'у посылок',
   roof: 'на черепичной крыше',
   chimney: 'на дымоходе',
   attic: 'на чердаке',
@@ -116,6 +126,10 @@ export function sections(profile, id, level = makeCourse(id)) {
       c.clothes++
       c.clue ||= clue.clothing
     }
+  }
+  for (const lane of level.lanes) {
+    const c = get(lane.from.index)
+    if (c.accessible) c.mail = { n: lane.n, got: stamped(world, lane.n), name: lane.name, dir: lane.dir }
   }
   for (const c of chapters) {
     c.total = c.here + c.built + c.home

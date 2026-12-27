@@ -66,7 +66,7 @@ test('cardboard stops at every edge and cleared checkpoints cannot respawn insid
       assert.deepEqual([m.x, m.z], start)
     }
   }
-  assert.equal(n, 14)
+  assert.equal(n, 22)
 })
 test('hidden movement carries the marker through full game steps and permits a directed jump out', () => {
   const s = new Journey(0, profile())

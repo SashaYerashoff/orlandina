@@ -1,0 +1,287 @@
+.chapter small.mail-clue {
+  color: #ffdc89;
+}
+.chapter .mail-note {
+  display: inline-flex;
+  position: relative;
+  transform: rotate(-8deg);
+}
+.mail-note.done .check {
+  color: #90f8ad;
+  position: absolute;
+  right: -0.499em;
+  bottom: -0.412em;
+  filter: drop-shadow(0 0.12em 0.14em #000);
+}
+.post-link.option {
+  margin-top: 0.42em;
+  font-size: 1rem;
+  grid-column: 2;
+}
+.post-office {
+  display: grid;
+  grid-template-columns: 1.075fr 1fr;
+  gap: 1.55rem;
+  align-items: center;
+  text-shadow: none;
+  text-align: left;
+  min-height: min-content;
+}
+.stamp-book {
+  display: flex;
+  flex-direction: column;
+  gap: 0.47rem;
+  padding: 0.71rem 1rem 1.02rem;
+  background: linear-gradient(115deg, #001b2a84, #0c2836d6);
+  box-shadow:
+    inset 0 0.151rem 0.52rem #01091362,
+    0 0.079rem 0 #b6fff933;
+  border-radius: 1.14rem;
+}
+.mail-title,
+.mail-title span,
+.stamp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mail-title {
+  border-bottom: 1px dashed #ffe69654;
+  padding: 0.1rem 0.25rem 0.571rem;
+}
+.mail-title b {
+  color: var(--gold);
+  font: 800 1.613rem/1.065 var(--title);
+}
+.mail-title span {
+  gap: 0.47rem;
+  color: var(--light);
+}
+.folio {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 0.273rem;
+}
+.folio small {
+  color: #f6dfa8;
+  font-weight: 820;
+  font-size: 0.918rem;
+}
+.stamp {
+  background: transparent;
+  position: relative;
+  display: block;
+  border: 0.127rem solid transparent;
+  border-radius: 0.712rem;
+  padding: 0.343rem;
+  transition: background 0.16s ease;
+}
+.postprint {
+  display: block;
+  width: 100%;
+  aspect-ratio: 92 / 72;
+  mask:
+    radial-gradient(circle at center, transparent 0.097rem, #000 0.115rem) -0.209rem -0.209rem / 0.418rem
+      0.418rem round,
+    linear-gradient(#000 0 0) center / calc(100% - 0.29rem) calc(100% - 0.29rem) no-repeat;
+}
+.stamp:not(.earned) .postprint {
+  filter: grayscale(100%) sepia(0.34);
+  opacity: 0.45;
+}
+.stamp.selected {
+  background: #54949269;
+  border-color: var(--gold);
+}
+.stamp.chosen {
+  box-shadow: inset 0 0 0 0.134rem #f7d18473;
+}
+.stamp.chosen .postprint {
+  opacity: 0.82;
+}
+.stamp.earned .postprint {
+  opacity: 1;
+}
+.stamp i {
+  color: #fff9b3;
+  background: #0c7366;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.285em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.117em solid #ffe6aa;
+}
+.stamp .icon {
+  width: 0.875em;
+  height: 0.875em;
+}
+.letterhead {
+  color: #352526;
+  background:
+    linear-gradient(137deg, #fff1ce, #ffe2ae) padding-box,
+    repeating-linear-gradient(
+        123deg,
+        #234b74 0 0.885em,
+        #ffefc2 0.9em 1.69em,
+        #ba3829 1.71em 2.612em,
+        #ffefc2 2.633em 3.57em
+      )
+      border-box;
+  border: 0.442rem solid transparent;
+  border-radius: 0.491rem;
+  padding: 1.04rem 1.229rem 0.816rem;
+  box-shadow:
+    0 0.28rem 0.4rem #01061d66,
+    0 0.08rem 0 #8e6e5c;
+  transform: rotate(1.65deg);
+  margin: 0.442rem 0.273rem 1.326rem 0.14rem;
+  min-height: 17.62rem;
+}
+.stamp-line {
+  color: #82341d;
+  font-weight: 984;
+  text-transform: uppercase;
+  letter-spacing: 0.063em;
+  font-size: 0.974em;
+}
+.stamp-line small {
+  display: block;
+  font-size: 0.974em;
+  color: #425359;
+  letter-spacing: 0;
+  font-weight: 804;
+  text-transform: none;
+  margin-top: 0.341rem;
+}
+.stamp-line .imprint {
+  transform: rotate(6deg);
+  width: 7.992rem;
+  filter: drop-shadow(0 0.073rem 0.118rem #42312896);
+}
+.imprint.sample .postprint {
+  filter: sepia(0.84) grayscale(0.28);
+  opacity: 0.631;
+}
+.imprint:not(.sample):after {
+  content: '';
+  position: absolute;
+  border: 0.29em double #301c235d;
+  border-radius: 50%;
+  width: 3.37rem;
+  height: 3.37rem;
+  top: 39%;
+  left: -21%;
+  transform: rotate(-21deg);
+}
+.letterhead h3 {
+  font: 800 1.71rem/1.058 var(--title);
+  color: #4a2521;
+  margin: 0.712rem 0 0.437rem;
+}
+.letterhead p {
+  margin: 0.54rem 0 0.344rem;
+  font-size: 1.05rem;
+  font-weight: 776;
+  color: #62372a;
+  line-height: 1.32;
+}
+.letterhead footer {
+  font: 800 1.316rem/1 var(--title);
+  text-align: right;
+  color: #9a3e21;
+  margin-top: 0.684rem;
+}
+.correspondence > .option {
+  justify-content: center;
+  width: 100%;
+}
+.album .tabbar {
+  flex-wrap: wrap;
+}
+@media (max-width: 740px) {
+  .post-office {
+    gap: 0.89rem;
+    grid-template-columns: 1fr;
+  }
+  .folio {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+  .stamp-book {
+    gap: 0.014rem;
+    padding: 0.45rem 0.71rem;
+  }
+  .stamp {
+    max-width: 5rem;
+    padding: 0.23rem;
+  }
+  .letterhead {
+    min-height: 0;
+    margin-bottom: 1rem;
+  }
+  .stamp-line .imprint {
+    width: 5.74rem;
+  }
+  .letterhead h3 {
+    margin-top: 0.212rem;
+  }
+  .letterhead p {
+    font-size: 0.989rem;
+  }
+}
+@media (max-width: 524px) {
+  .album .tabbar {
+    display: flex;
+    gap: 0.22rem;
+  }
+  .album .tab {
+    font-size: 0.88rem;
+    padding: 0.38em 0.499em;
+  }
+  .folio small {
+    font-size: 0.82rem;
+  }
+  .folio {
+    gap: 0.063rem;
+  }
+  .mail-title b {
+    font-size: 1.27rem;
+  }
+}
+@media (max-height: 544px) and (orientation: landscape) {
+  .post-office {
+    grid-template-columns: 1fr 1fr;
+    gap: 1em;
+  }
+  .folio small {
+    font-size: 0.76rem;
+  }
+  .stamp-book {
+    padding: 0.37em 0.72em;
+    gap: 0.12em;
+  }
+  .stamp {
+    max-width: 4.15rem;
+    padding: 0.23rem;
+  }
+  .stamp-line .imprint {
+    width: 5.2rem;
+  }
+  .letterhead {
+    min-height: 0;
+    padding: 0.512rem 0.857rem;
+  }
+  .letterhead h3 {
+    font-size: 1.36rem;
+  }
+  .letterhead p {
+    font-size: 0.96rem;
+  }
+  .folio {
+    gap: 0.097rem;
+  }
+}

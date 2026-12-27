@@ -22,7 +22,7 @@ test('round trip the entire adventure including partial locks, fallen pieces, an
   const p = new Collection(store())
   const run = new Journey(1, p)
   const pilot = new Collector(run)
-  for (let tick = 0; tick < 9750 && !run.ended; tick++) {
+  for (let tick = 0; tick < 120 * 150 && !run.ended; tick++) {
     run.step(1 / 120, pilot.getInput())
     if (tick % 240 === 0) assert.deepEqual(readArchive(archive(p.data))?.data, p.data)
   }

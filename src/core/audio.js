@@ -668,6 +668,26 @@ export class Sound {
       case 'grip':
         this.rub(4300, 1270, 0.271, 0.27)
         break
+      case 'finishRace':
+        this.rub(213, 2541, 0.44, 0.233)
+        this.knock(581, 0.71, 0.18, 0.074, 1.05)
+        this.rub(4701, 1217, 0.292, 0.11, 0.117)
+        break
+      case 'paperFlight':
+        this.rub(3321, 596, 0.711, 0.191)
+        this.rub(823, 1881, 0.249, 0.163, 0.068)
+        break
+      case 'frank':
+        this.knock(661 + 126 * arg.i, 0.376, 0.13, 0, 1.067)
+        this.rub(4012, 961, 0.073, 0.12)
+        break
+      case 'missedPost':
+        this.rub(1525, 410, 0.173, 0.162)
+        break
+      case 'postage':
+        this.rub(3631, 612, 0.17, 0.17)
+        this.knock(334, 0.185, 0.287, 0.056, 0.71)
+        break
       case 'bell': {
         const hz = [644, 489, 1357, 893][arg.id]
         const length = [2.19, 2.38, 1.82, 1.27][arg.id]

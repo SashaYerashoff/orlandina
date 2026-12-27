@@ -261,6 +261,14 @@ function finish(b, quality, noShade = false) {
 export function factory(scene, level, quality) {
   const front = level.route[19].z + level.route[19].d / 2 + 0.817
   const end = level.last.z - level.last.d / 2 - 2.013
+  const hall = workshop(scene, quality, front, level.yard.near, false)
+  const tower = workshop(scene, quality, level.yard.far, end, true)
+  return (t, p, camera) => {
+    hall(t, p, camera)
+    tower(t, p, camera)
+  }
+}
+function workshop(scene, quality, front, end, enclosed) {
   const length = front - end
   const high = quality !== 'low'
   const entry = new Craft(scene, 0, 0, front)
@@ -277,7 +285,8 @@ export function factory(scene, level, quality) {
     return { z: front - (start * length) / 5, detail: finish(beams, quality, true) }
   })
   const windows = new Craft(scene, 0, 0, end)
-  endWall(windows)
+  if (enclosed) endWall(windows)
+  else arch(windows, 2 * radius)
   const back = finish(windows, quality, true)
   const below = new Craft(scene, 0, 0, front)
   basement(below, length)
@@ -307,7 +316,7 @@ export function factory(scene, level, quality) {
     }
   return (t, p, camera) => {
     const dz = p.z - front
-    const active = dz < (high ? 46 : 37)
+    const active = dz < (high ? 46 : 37) && p.z > end - 12
     const eye = camera?.position
     facade(abs(dz), active && dz > -0.344)
     // Lift out complete roof bays behind the eye, keeping the rafters
@@ -322,7 +331,7 @@ export function factory(scene, level, quality) {
       dust.step(t)
       for (const update of ship) update(t)
     }
-    back(p.z - end, active && p.z - end < (high ? 56 : 42))
+    back(p.z - end, active && p.z - end < (high ? 56 : 42) && p.z > end - 2)
     for (const { s, spin, detail, holder } of walls) {
       const show = active && (!eye || eye.x * s < radius - 1.561)
       holder.visible = show

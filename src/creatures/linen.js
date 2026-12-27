@@ -189,6 +189,8 @@ export function liveStrip(scene, torso) {
         row.z -= dx * direction * f * v * 1.43
       }
     }
+    // Keep GPU vertices near the origin even after a long journey downriver.
+    cloth.position.z = b.arena.z
     const pos = g.attributes.position
     for (let j = 0; j <= n; j++) {
       const v = j / n
@@ -205,7 +207,7 @@ export function liveStrip(scene, torso) {
       for (let k = 0; k <= 10; k++) {
         pt.copy(rows[j]).addScaledVector(w, width * (k / 10 - 0.5))
         pt.y += 0.012 * sin((k / 10) * PI) * sin(v * PI)
-        pos.setXYZ(11 * j + k, pt.x, pt.y, pt.z)
+        pos.setXYZ(11 * j + k, pt.x, pt.y, pt.z - cloth.position.z)
       }
     }
     pos.needsUpdate = true

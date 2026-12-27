@@ -1,3 +1,5 @@
+import { makeLanes, flightMotion, resetMail } from './airmail.js'
+import { districts, distribute, drift } from './districts.js'
 import { bellWalk, moveWalk } from './bells.js'
 import { padded } from './upholstery.js'
 import { train } from './rail.js'
@@ -221,9 +223,18 @@ export function makeCourse(id) {
     items.push(it)
     return it
   }
-  for (const [index, [kind, x, y, w, d, gap, info = '']] of courses[id].entries()) {
+  const course = courses[id]
+  const junction = course.length - 2
+  const path = [...course.slice(0, -1), ...districts[id], course.at(-1)]
+  let first = 0
+  for (const [index, [kind, x, y, w, d, gap, info = '']] of path.entries()) {
+    if (index === junction + 1) first = items.length
     if (previous) depth += previous.d * 0.5 + gap + d * 0.5
     const f = platform(index, kind, x, y, -depth, w, d, info)
+    if (index > junction && index < path.length - 1) {
+      f.leg = index - junction
+      f.radial ||= kind === 'drum'
+    }
     const has = (t) => f.tags.includes(t)
     route.push(f)
     surfaces.push(f)
@@ -232,7 +243,11 @@ export function makeCourse(id) {
       mark(f, 'cairn', w * (side > 0 ? 0.362 : -0.302), d * (side > 0 ? 0.204 : -0.163))
     }
     if (has('save')) mark(f, 'save', -(w / 2 - 0.75), d * 0.32)
-    if (has('wet')) mark(f, 'puddle', index % 2 ? -0.69 : 0.7, -0.71, { rx: 1.26, rz: 1.19 })
+    if (has('wet'))
+      mark(f, 'puddle', f.leg ? -1.392 : index % 2 ? -0.69 : 0.7, f.leg ? 0.56 : -0.71, {
+        rx: 1.26,
+        rz: 1.19,
+      })
     if (has('falling')) mark(f, 'crusher', 0, -0.16)
     if (id === 1 && index === 0) {
       for (const side of [-1, 1])
@@ -373,10 +388,11 @@ export function makeCourse(id) {
     previous = f
   }
   const available = Array.from({ length: site.count - 1 }, (_, i) => i).filter((i) => !(id === 0 && i === 41))
-  const total = items.reduce((a, b) => a + b.weight, 0)
+  const originals = items.slice(0, first)
+  const total = originals.reduce((a, b) => a + b.weight, 0)
   let cursor = 0,
     w = 0
-  for (const it of items) {
+  for (const it of originals) {
     if (it.weight > 0) {
       w += it.weight
       const end = Math.round((available.length * w) / total)
@@ -384,10 +400,22 @@ export function makeCourse(id) {
       cursor = end
     }
   }
+  distribute(items, first)
   const last = route.at(-1)
+  const lanes = makeLanes(id, junction, route, surfaces, items, platform, mark)
+  for (const lane of lanes) resetMail(lane)
   const walk = bellWalk(id, route, surfaces, platform, mark)
   return {
     walk,
+    junction,
+    lanes,
+    yard:
+      id === 3
+        ? {
+            near: route[junction + 7].z - 3.8,
+            far: route[junction + 14].z + 3.8,
+          }
+        : null,
     site,
     id,
     surfaces,
@@ -413,6 +441,8 @@ export function animatePlatforms(level, time, dt, player) {
       y0 = f.y,
       z0 = f.z
     const t = time + f.index * 1.73
+    if (f.lane) flightMotion(f, time)
+    if (f.leg) drift(f, time, player, dt)
     if (f.walk) moveWalk(f, player, time, dt)
     if (f.line) settleLine(f, dt)
     if (tags.includes('moveX')) {

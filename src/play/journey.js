@@ -1,3 +1,4 @@
+import { postOffice, airInput, resetMail, stamped } from './airmail.js'
 import { approachBell, bellFound } from './bells.js'
 import { putBack, hidingPrompt } from './cardboard.js'
 import { mislead, feinting } from './trick.js'
@@ -140,6 +141,15 @@ export class Journey {
   landing(f) {
     const p = this.p
     if (f.kind === 'lily') scatter(this.level.school, f.x, f.z, 0.959)
+    if (!this.sprint && f.fork && !stamped(this.w, f.fork.n)) {
+      const side = f.fork.dir > 0 ? 'справа' : 'слева'
+      this.hint(
+        'post' + f.index,
+        'Почта Маз ' + side + '. Прыгай по конвертам, а в полёте рули влево и вправо.',
+        60,
+      )
+    }
+    if (f.kind === 'drum') this.hint('taiko', 'Барабан пружинит. Прыгни с него, чтобы взлететь выше!', 72)
     if (f.tags.includes('save') && f.index !== this.checkpoint) {
       this.w.checkpoint = this.checkpoint = f.index
       this.w.furthest = max(f.index, this.w.furthest)
@@ -182,6 +192,7 @@ export class Journey {
     if (p.vy < -8) this.emit('heavy', p)
   }
   hint(key, text, seconds = 4) {
+    if (this.sprint) return
     if ((this.cooldowns.get(key) || 0) > this.time) return
     this.cooldowns.set(key, this.time + seconds)
     this.emit('hint', text)
@@ -227,6 +238,8 @@ export class Journey {
       this.changeLives()
     }
     const f = level.route[this.checkpoint]
+    this.flight = null
+    for (const lane of level.lanes) resetMail(lane)
     this.emit('reset', p)
     for (const box of level.boxes) putBack(box)
     spawn(p, f)
@@ -335,10 +348,12 @@ export class Journey {
   marks(dt, i) {
     const { p, level } = this
     let warm =
+      !!p.floor?.lane ||
       this.boss.fighting ||
       (this.boss.dead && p.floor === level.last) ||
       p.floor?.kind === 'sauna' ||
       p.floor?.kind === 'cabin' ||
+      p.floor?.tags.includes('warm') ||
       !!p.floor?.belt
     const passage = level.walk
     if (
@@ -381,6 +396,9 @@ export class Journey {
       if (abs(p.y - f.y) > 2.53) continue
       const on = p.floor === f
       switch (m.type) {
+        case 'post':
+          postOffice(this, m, i)
+          break
         case 'bell':
           approachBell(this, m, d, dt)
           break
@@ -512,7 +530,7 @@ export class Journey {
     }
   }
   step(dt, i) {
-    if (this.ended) return
+    if (this.ended || (this.sprint && !this.sprint.start(i))) return
     this.time += dt
     this.comboTime = max(0, this.comboTime - dt)
     this.prompt = null
@@ -526,6 +544,7 @@ export class Journey {
       }
     }
     this.handledBox = !!p.hidden
+    i = airInput(this, dt, i)
     animatePlatforms(level, this.time, dt, p)
     if (level.school) current(level.school, this.time, dt, p)
     if (p.plunge && missedIce(this, dt)) return
@@ -542,11 +561,12 @@ export class Journey {
       this.respawn()
       return
     }
-    if (this.time < dt * 2) this.emit('arrival', advice[this.id])
+    if (!this.sprint && this.time < dt * 2) this.emit('arrival', advice[this.id])
     this.items(dt)
     if (this.id === 2) dig(this)
     this.marks(dt, i)
     this.enemies(dt, i)
-    tickBoss(this, i, dt)
+    if (this.sprint) this.sprint.update(this)
+    else tickBoss(this, i, dt)
   }
 }

@@ -1,3 +1,7 @@
+import { pace } from '../art/pace.js'
+import { mailDeck, windSign, postRings } from '../art/airmail.js'
+import { crossing } from '../art/crossings.js'
+import { waterway } from './waterway.js'
 import { bellDeck } from '../art/belltower.js'
 import * as T from 'three'
 import { color, group, vec } from '../art/shape.js'
@@ -45,11 +49,13 @@ export class CourseView {
     const level = stage.level,
       site = level.site
     const scene = (this.scene = new T.Scene())
-    this.air = outdoors(scene, site, quality)
+    this.air = outdoors(scene, site, quality, level.yard)
+    this.waterway = waterway(scene, level)
     this.weather = new Weather(scene, site.id, quality, level)
     this.world = []
     this.shadows = []
     this.props = []
+    if (stage.sprint) this.props.push(pace(scene, stage))
     this.enemies = []
     this.shade = actorShade(scene, cat)
     this.skyline = []
@@ -58,10 +64,18 @@ export class CourseView {
     for (const f of level.surfaces) {
       const b = new Craft(scene, f.x, f.y, f.z)
       const upper = new Craft(b.node)
-      const shift = f.walk ? bellDeck(b, f, upper) : this.surfaceArt(b, f, quality, upper)
+      if (f.fork) windSign(upper, f)
+      const shift = f.lane
+        ? mailDeck(b, f)
+        : f.walk
+          ? bellDeck(b, f, upper)
+          : f.leg
+            ? crossing(b, f, upper, site.id, this.surfaceArt, quality)
+            : this.surfaceArt(b, f, quality, upper)
       const node = b.bake()
       const scenery = upper.bake()
       const open =
+        (f.leg && ['market', 'yatai', 'pier', 'freight', 'landing', 'sorting'].includes(f.kind)) ||
         (site.id === 0 && ['attic', 'wire', 'roof', 'balcony'].includes(f.kind)) ||
         (site.id === 1 && f.kind === 'oasis') ||
         (site.id === 2 && ['bridge', 'shrine'].includes(f.kind)) ||
@@ -109,6 +123,7 @@ export class CourseView {
     if (site.id >= 2) this.tracks = new Tracks()
     this.company = new Company(scene, stage)
     this.pickups = new Pickups(scene, level)
+    for (const lane of level.lanes) this.props.push(postRings(scene, lane))
     for (const m of level.markers) {
       if (m.gone) continue
       const update =
@@ -215,11 +230,12 @@ export class CourseView {
     this.sand?.(t, p, underground)
     this.weather.step(t, p)
     this.factory?.(t, p, camera)
+    this.waterway?.(t, p)
     for (const { node, f, scenery, open, walls, shift, detail, reflection } of this.world) {
       node.visible = f.z < p.z + 7.82 + f.d / 2 && f.z > p.z - this.front - f.d / 2 && !f.disabled
       if (node.visible) {
         node.position.set(f.x, f.y, f.z)
-        if (f.radial) restOn(node.rotation, f.tiltX, f.tiltZ)
+        if (f.radial || f.kind === 'plane') restOn(node.rotation, f.tiltX, f.tiltZ)
         if (typeof shift === 'function') shift(t, p, dt)
         detail(Math.abs(f.z - p.z), this.quality)
         reflection?.(Math.abs(f.z - p.z))
@@ -239,7 +255,10 @@ export class CourseView {
       }
     }
     for (const part of this.skyline) {
-      const allowed = !this.factory || (part.z > level.route[19].z - 2.893 && p.z > level.route[19].z - 3.137)
+      const allowed =
+        !this.factory ||
+        (part.z > level.route[19].z - 2.893 && p.z > level.route[19].z - 3.137) ||
+        (part.z < level.yard.near + 5.3 && part.z > level.yard.far - 5.3)
       const inside = allowed && part.z < p.z + 16.29 && part.z > p.z - this.front - 15.67
       if (!part.node && inside) {
         const b = new Craft(this.scene, 0, 0, part.z)

@@ -1,3 +1,4 @@
+import { record } from './records.js'
 import { AWARDS, CHAIR_COUNT, CLOTHES, SEASONS, SAVE_ID, hash } from './catalog.js'
 
 export const MISSING = 0,
@@ -18,6 +19,7 @@ function empty() {
   return {
     version: 1,
     worlds: SEASONS.map(stage),
+    races: SEASONS.map(() => null),
     clothes: [],
     outfit: '',
     awards: [],
@@ -47,13 +49,14 @@ const token = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,60}$/.test(s)
 export function normalize(raw) {
   const fresh = empty()
   if (!raw || raw.version !== 1 || !Array.isArray(raw.worlds)) return fresh
+  fresh.races = SEASONS.map((_, i) => record(raw.races?.[i]))
   fresh.worlds.forEach((s, i) => {
     const source = raw.worlds[i]
     if (!source || !Array.isArray(source.parts)) return
     s.parts = s.parts.map((_, k) => ([1, 2].includes(source.parts[k]) ? source.parts[k] : 0))
     s.chairs = unique(source.chairs, (n) => Number.isInteger(n) && n >= 0 && n < CHAIR_COUNT)
-    s.checkpoint = positive(source.checkpoint) <= 30 ? positive(source.checkpoint) : 0
-    s.furthest = Math.max(s.checkpoint, positive(source.furthest) <= 30 ? positive(source.furthest) : 0)
+    s.checkpoint = positive(source.checkpoint) <= 63 ? positive(source.checkpoint) : 0
+    s.furthest = Math.max(s.checkpoint, positive(source.furthest) <= 63 ? positive(source.furthest) : 0)
     s.boss = !!source.boss
     s.finished = !!source.finished
     s.wet = !!source.wet

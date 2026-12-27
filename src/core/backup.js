@@ -51,6 +51,19 @@ export function readArchive(text) {
     if (!['sequence', 'outfit', 'ending', 'lives'].every((k) => src[k] === data[k])) return
     if (!stats.every((k) => src.stats[k] === data.stats[k])) return
     if (!['awards', 'objects', 'clothes'].every((k) => matching(src[k], data[k]))) return
+    // Albums from before the time trials have no records.
+    if (src.races !== undefined) {
+      if (!Array.isArray(src.races) || src.races.length !== data.races.length) return
+      for (const [i, best] of data.races.entries()) {
+        const entry = src.races[i]
+        if (!best) {
+          if (entry !== null) return
+          continue
+        }
+        if (!valid(entry) || Object.keys(entry).length !== 5 || !matching(entry.splits, best.splits)) return
+        for (const key of ['ticks', 'bonus', 'stride', 'track']) if (entry[key] !== best[key]) return
+      }
+    }
     for (const [i, w] of data.worlds.entries()) {
       const v = src.worlds[i]
       if (

@@ -569,3 +569,83 @@
   padding: 0.229em 0.447em;
   vertical-align: baseline;
 }
+
+.runway {
+  position: absolute;
+  top: max(env(safe-area-inset-top), var(--edge));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+  color: var(--ivory);
+  padding: 0.65em 1.24em;
+  background: linear-gradient(180deg, #0d3949f7, #052534ee);
+  border: 1.75px solid #fbde9b;
+  border-radius: 2em;
+  box-shadow: 0 0.25em 0.7em #05102361;
+  text-shadow: var(--shadow);
+}
+.runway span {
+  width: 6.25em;
+  white-space: nowrap;
+  text-align: center;
+}
+.runway i {
+  position: relative;
+  border-radius: 1em;
+  width: 9.6em;
+  height: 0.76em;
+  background: #001b2a;
+  box-shadow:
+    inset 0 0.11em 0.13em #0005,
+    0 1px #fff3;
+}
+.runway u {
+  position: absolute;
+  display: block;
+  height: 100%;
+  border-radius: 1em;
+  background: #ffbe38;
+}
+.runway b {
+  position: absolute;
+  top: 50%;
+  width: 1.13em;
+  height: 1.13em;
+  border-radius: 50%;
+  background: #fff1cd;
+  border: 0.17em solid #a43523;
+  box-shadow: 0 0.17em 0.23em #0007;
+  transform: translate(-50%, -50%);
+}
+.runway.aimed u {
+  background: #5ffbb7;
+}
+.runway.aimed span {
+  color: #7bffd1;
+}
+.runway.aimed b {
+  border-color: #008061;
+}
+.runway strong {
+  white-space: nowrap;
+}
+@media (max-width: 1030px) {
+  .display:has(.runway:not([hidden])) .comfort {
+    visibility: hidden;
+  }
+  .runway {
+    top: calc(max(env(safe-area-inset-top), var(--edge)) + 3.42em);
+    font-size: 0.875em;
+  }
+}
+@media (max-width: 600px) {
+  .runway {
+    font-size: 0.84em;
+    top: calc(max(env(safe-area-inset-top), var(--edge)) + 3.71em);
+  }
+  .runway i {
+    width: 7.5em;
+  }
+}

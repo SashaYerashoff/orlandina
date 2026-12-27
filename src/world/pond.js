@@ -209,14 +209,14 @@ function riverbed(scene, time, quality) {
        #include <colorspace_fragment>
     }`,
   })
-  const deep = mesh(scene, new T.PlaneGeometry(125, 382), mat, 0, -1.079, -110)
+  const deep = mesh(scene, new T.PlaneGeometry(125, 554), mat, 0, -1.079, -196)
   deep.rotation.x = -PI / 2
   deep.receiveShadow = deep.castShadow = false
 }
 
 export function koiPond(scene, quality, level) {
   const size = quality === 'high' ? 832 : 472
-  const sheet = new Reflector(new T.PlaneGeometry(188, 392), {
+  const sheet = new Reflector(new T.PlaneGeometry(188, 564), {
     color: 0x1e8386,
     clipBias: 0.00124,
     textureWidth: size,
@@ -228,7 +228,7 @@ export function koiPond(scene, quality, level) {
   uniforms.lake.value = tex('japan')
   sheet.material.transparent = true
   sheet.material.depthWrite = false
-  sheet.position.set(0, surface, -119)
+  sheet.position.set(0, surface, -205)
   sheet.rotation.x = -PI / 2
   sheet.renderOrder = -202
   scene.add(sheet)

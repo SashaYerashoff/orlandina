@@ -1,3 +1,5 @@
+import { clockText, deltaText, hz } from '../core/records.js'
+import { ringTolerance, steeringLimit } from '../play/airmail.js'
 import { AWARDS, CLOTHES, CHAIR_COUNT, SEASONS } from '../core/catalog.js'
 import { IN_LOFT } from '../core/collection.js'
 import { Guidance, hintText } from './guidance.js'
@@ -29,6 +31,9 @@ export class Hud {
       signal('heart', 'lives') +
       signal('brick', 'blocks') +
       signal('chair', 'chairs') +
+      '<div class="token watch">' +
+      icon('timer') +
+      '<b></b><small></small></div>' +
       '</div>' +
       '<div class="top-tools">' +
       bind('sense', 'paw', 'Кошачье чутьё') +
@@ -39,6 +44,7 @@ export class Hud {
       '<div class="comfort"><div class="symbol"></div><i class="meter"><i></i></i></div>' +
       '<div class="tip" role="status"></div><aside class="talk" role="status"></aside>' +
       '<aside class="notice" role="status"></aside><div class="prompt"></div>' +
+      '<aside class="runway" hidden><span></span><i><u></u><b></b></i><strong></strong></aside>' +
       '<div class="touch">' +
       tap('walk', 'Шаг') +
       '<div class="stick"><i></i></div><div class="tap">' +
@@ -55,7 +61,8 @@ export class Hud {
     this.curtain.hidden = true
     const find = (s) => this.root.querySelector(s)
     for (const k of ['lives', 'blocks', 'chairs', 'boss', 'burn']) this[k] = find('#' + k)
-    for (const k of ['talk', 'tip', 'prompt', 'touch', 'comfort', 'notice', 'gain']) this[k] = find('.' + k)
+    for (const k of ['talk', 'tip', 'prompt', 'touch', 'comfort', 'notice', 'gain', 'runway', 'watch'])
+      this[k] = find('.' + k)
     this.seed = find('.start-tip')
     this.energy = find('.comfort .meter i')
     this.symbol = find('.comfort .symbol')
@@ -79,7 +86,7 @@ export class Hud {
     this.tracker.reset()
     this.queue = []
     this.tt = this.st = this.nt = this.hold = this.gt = this.gained = 0
-    this.gain.hidden = true
+    this.runway.hidden = this.gain.hidden = true
     this.hp = -1
     this.last = ''
     this.id = -2
@@ -101,7 +108,10 @@ export class Hud {
     this.symbol.innerHTML = icon(w === 1 ? 'sun' : 'snow')
     this.comfort.className = w === 1 ? 'comfort noon' : 'comfort'
     this.hold = w < 0 ? 6.31 : 4.71
-    this.chairs.hidden = w < 0
+    this.root.classList.toggle('racing', !!stage.sprint)
+    this.watch.hidden = !stage.sprint
+    this.blocks.hidden = !!stage.sprint
+    this.chairs.hidden = w < 0 || !!stage.sprint
     this.lastPiece = -1
     this.boss.hidden = true
   }
@@ -176,6 +186,13 @@ export class Hud {
         )
         pulse(this.comfort)
         break
+      case 'paperFlight':
+        this.tt = 0
+        this.runway.hidden = false
+        break
+      case 'postage':
+        this.push(arg.name, 'Марки Маз · ' + arg.total + ' из 12', 'letter')
+        break
       case 'keepsake':
         this.push(arg.name, 'В мансарде · ' + arg.total + ' из 4', 'bell')
         break
@@ -183,6 +200,7 @@ export class Hud {
         this.push('Миниатюрный стул', 'Для полки в мансарде', 'chair')
         break
       case 'checkpoint':
+        if (!this.watch.hidden) break
         this.push('Флажок', 'Место сохранено', 'paw')
         break
       case 'badge':
@@ -278,7 +296,50 @@ export class Hud {
     if (this.gt) this.gain.style.opacity = Math.min(1, this.gt * 5.7)
     this.hold = Math.max(0, this.hold - dt)
     if (!this.talk.hidden && home && stage.talking === 0) this.tt = 0
-    const note = this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot)
+    const airborne = stage.flight
+    this.runway.hidden = !airborne
+    if (airborne) {
+      const ring = airborne.rings.find((r) => !r.state)
+      const score = airborne.rings.filter((r) => r.state > 0).length
+      const meter = this.runway.children[1]
+      meter.firstChild.hidden = !ring
+      const distance = (ring?.offset ?? airborne.shift) - airborne.shift
+      const aligned = Math.abs(distance) < ringTolerance
+      if (ring) {
+        const left = Math.max(-steeringLimit, ring.offset - ringTolerance)
+        const right = Math.min(steeringLimit, ring.offset + ringTolerance)
+        meter.firstChild.style.left = 50 * (1 + left / steeringLimit) + '%'
+        meter.firstChild.style.width = (50 * (right - left)) / steeringLimit + '%'
+      }
+      meter.lastChild.style.left = 50 * (1 + airborne.shift / steeringLimit) + '%'
+      this.runway.classList.toggle('aimed', aligned)
+      assign(this.runway.lastChild, score + ' / ' + airborne.rings.length)
+      assign(
+        this.runway.firstChild,
+        ring ? (aligned ? 'Держи курс' : distance > 0 ? 'Вправо →' : '← Влево') : 'Посадка',
+      )
+    }
+    if (stage.sprint) {
+      const r = stage.sprint
+      const msg = r.note && r.ticks - r.note.at < 2.31 * hz ? r.note : null
+      assign(this.watch.children[1], clockText(r.score))
+      const aux = msg
+        ? msg.amount
+          ? '−' + msg.amount + ' с'
+          : msg.delta != null
+            ? deltaText(msg.delta)
+            : msg.percent + '%'
+        : r.bonus
+          ? '−' + r.bonus + ' с'
+          : ''
+      assign(this.watch.lastChild, aux)
+      this.watch.lastChild.classList.toggle('behind', !!msg && msg.delta > 0)
+    }
+    const note = stage.sprint
+      ? stage.sprint.running
+        ? ''
+        : 'Экспресс · Сделай шаг, чтобы запустить таймер'
+      : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
     if (this.tt === 0) {
       this.talk.hidden = true
       this.tip.hidden = !note

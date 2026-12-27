@@ -835,6 +835,7 @@ function laundry(b, len, y, rng) {
 export function rigaStreet(b, index, z, quality, level) {
   const rng = randomSeed(635272 + index * 136)
   const park = z < -126 && z > -164
+  const quays = z < level.route[level.junction + 6].z + 6 && z > level.route[level.junction + 14].z - 9
   const center = z < -85 && z > -183
   const street = center ? -3.31 : -6.34
   const high = quality !== 'low'
@@ -867,7 +868,13 @@ export function rigaStreet(b, index, z, quality, level) {
     const face = gap + 5.681
     const rear = gap + 14.76
     const baseY = -9.56
-    const wallTop = park ? 2.387 : center ? 3.57 + rng() * 3.92 : -1.528 + rng() * 4.314
+    const wallTop = quays
+      ? 3.461 + 2.438 * rng()
+      : park
+        ? 2.387
+        : center
+          ? 3.57 + rng() * 3.92
+          : -1.528 + rng() * 4.314
     const tint = pick(plaster, rng)
     const f = b.at(s * face, wallTop, 0, -s * (PI / 2 - 0.224))
     facade(f, 9.863, wallTop - baseY, 9.68, tint, index * 136 + 23 * s + 544, high && !park)
@@ -877,12 +884,13 @@ export function rigaStreet(b, index, z, quality, level) {
     ridge(far, 10, 0, 10, rng, false)
     if (rng() < 0.264 || (index === 2 && s === -1))
       spire(b, s * (12.67 + rng() * 5.13), wallTop + 1.23, rng() * 8.61 - 4, 1.13 + rng() * 0.51)
-    if (rng() < 0.523 && !center)
+    if (rng() < 0.523 && !center && !quays)
       laundry(b.at(s * (gap - 0.239), 0.292, 1.51, -s * 1.091), 7.688, 1.86 + rng() * 2, rng)
     const floral = park || (index % 2 === 1 && s === -1) || (index % 3 === 0 && s === 1)
     const x = s * (7.11 + rng() * 2.733)
     if (
       floral &&
+      !quays &&
       !(index === 3 && s === 1) &&
       !(s < 0 && [4, 8, 9, 10, 14, 19].includes(index)) &&
       !(s > 0 && [7, 9, 18].includes(index))
