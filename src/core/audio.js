@@ -673,16 +673,20 @@ export class Sound {
         this.rub(2391, 521, 0.47, 0.283)
         this.knock(848, 0.607, 0.122, 0.061, 1.91)
         break
+      case 'unfold':
       case 'sunStep':
       case 'stopClock':
         this.knock(304, 0.379, 0.177, 0, 1.4)
         this.rub(247, 1539, 0.496, 0.217)
         break
+      case 'letter':
       case 'inlayStar':
+      case 'dreamDone':
       case 'windowPrize':
         this.knock(1305, 0.68, 0.138, 0, 1.337)
         this.rub(4271, 1729, 0.276, 0.185, 0.049)
         break
+      case 'wakePage':
       case 'inlayFall':
         this.rub(1193, 370, 0.386, 0.134)
         break

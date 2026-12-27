@@ -42,6 +42,7 @@ export function apartment() {
     chairMark(floor),
     sideA(),
     { type: 'easel', x: 7.89, y: 0, z: -3.86, r: 1.84, label: 'Рассмотреть альбом' },
+    { type: 'nightBook', x: -2.939, y: 0, z: 0.72, r: 1.442, label: 'Открыть Книгу снов' },
     { type: 'album', x: 0, y: 0, z: 5.86, r: 1.1, label: 'Книга путешествий' },
   ]
   const trinkets = china(table, stool)
@@ -193,6 +194,9 @@ export class Loft {
         break
       case 'gramophone':
         switchRecord(this)
+        break
+      case 'nightBook':
+        this.emit('nightBook')
         break
       case 'album':
         this.emit('journal')

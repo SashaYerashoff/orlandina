@@ -11,6 +11,8 @@ import { Sound } from './audio.js'
 import { FollowCamera } from './camera.js'
 import { SEASONS } from './catalog.js'
 import { Loft } from '../play/loft.js'
+import { Library, dreamId } from '../play/library.js'
+import { bookSize, localDay } from './dreams.js'
 import { express } from '../play/express.js'
 import { Journey } from '../play/journey.js'
 import { makeCat } from '../cat/rig.js'
@@ -173,6 +175,9 @@ export class Game {
     const show = (html, active, overlay) => menu.show(page, html, selected ?? active, overlay)
     if (page === 'title') show(panels.mainMenu(profile), 'home', false)
     else if (page === 'pause') show(panels.pauseScreen(stage), 'resume')
+    else if (page === 'library')
+      show(panels.libraryScreen(profile, this.bookDay, input.key), 'night-' + this.bookDay)
+    else if (page === 'dreamDone') show(panels.endDream(stage), 'night-' + stage.day)
     else if (page === 'express')
       show(
         panels.expressScreen(profile, this.ghost !== false),
@@ -249,7 +254,7 @@ export class Game {
       this.chosen = prev.chosen
       this.stampId = prev.stampId
       this.open(prev.page, prev.active, true)
-    } else if (this.stage?.sprint?.done) this.travel(-1)
+    } else if (this.stage?.sprint?.done || (this.stage?.dream && this.stage.done)) this.travel(-1)
     else if (this.phase === 'play') this.resume()
     else if (this.phase === 'title') this.open('title')
     else if (this.phase === 'smash') this.continueShow()
@@ -321,6 +326,7 @@ export class Game {
       case 'book':
       case 'awards':
       case 'outfits':
+        if (key === 'book' && this.stage?.dream) return this.action('library')
         this.open(key, undefined, this.menu.open && bookTabs.includes(this.menu.page))
         break
       case 'pause':
@@ -331,6 +337,18 @@ export class Game {
         break
       case 'back':
         this.back()
+        break
+      case 'library':
+        this.bookDay = localDay()
+        this.open('library')
+        break
+      case 'night':
+        if (
+          Number.isSafeInteger(selected) &&
+          (this.stage?.day === selected || (selected <= this.bookDay && selected > this.bookDay - bookSize))
+        ) {
+          this.travel(dreamId, false, new Library(this.profile, this.emit, selected))
+        }
         break
       case 'express':
         this.raceId = Number.isInteger(selected) ? selected : Math.max(0, this.stage?.id ?? this.raceId ?? 0)
@@ -466,15 +484,20 @@ export class Game {
     }
   }
   travel(id, fromStart = false, restore = null, startAt = null) {
-    const home = id < 0
+    const dream = id === dreamId
+    const home = id === -1
     const back = this.stage?.id ?? -1
-    return this.swap(home ? 'Мансарда в Риге' : SEASONS[id].stage, async () => {
+    return this.swap(dream ? 'Ночная библиотека' : home ? 'Мансарда в Риге' : SEASONS[id].stage, async () => {
       const next =
         restore ??
         (home
           ? new Loft(this.profile, this.emit, back)
           : new Journey(id, this.profile, this.emit, fromStart, startAt))
-      const View = home ? LoftView : await this.course(id)
+      const View = dream
+        ? (await import('../world/libraryView.js')).LibraryView
+        : home
+          ? LoftView
+          : await this.course(id)
       this.view?.dispose()
       this.suspended = null
       this.cinema.update(null)
@@ -487,7 +510,7 @@ export class Game {
       this.hud.begin(next)
       for (const id of this.pending) this.hud.event('badge', id)
       this.audio.play(
-        home ? sleeve[next.deck.slot][0] : SEASONS[id].key,
+        dream ? 'loft' : home ? sleeve[next.deck.slot][0] : SEASONS[id].key,
         0.49,
         true,
         home && next.deck.cue >= 0,
@@ -556,6 +579,13 @@ export class Game {
         this.chosen = arg
         this.open('portal')
         break
+      case 'nightBook':
+        this.action('library')
+        break
+      case 'dreamDone':
+        this.pages = []
+        this.open('dreamDone')
+        break
       case 'journal':
         this.open('book')
         break
@@ -563,6 +593,7 @@ export class Game {
         this.open('easel')
         break
       case 'behind':
+      case 'wakePage':
       case 'inlayFall':
       case 'outside':
       case 'reset':
@@ -641,7 +672,8 @@ export class Game {
         break
       }
       if (input.book) {
-        this.open(this.stage.sprint ? 'express' : 'book')
+        if (this.stage.dream) this.action('library')
+        else this.open(this.stage.sprint ? 'express' : 'book')
         break
       }
       if (input.mute) this.action('mute')

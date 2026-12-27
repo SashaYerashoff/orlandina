@@ -51,6 +51,18 @@ export function readArchive(text) {
     if (!['sequence', 'outfit', 'ending', 'lives'].every((k) => src[k] === data[k])) return
     if (!stats.every((k) => src.stats[k] === data.stats[k])) return
     if (!['awards', 'objects', 'clothes'].every((k) => matching(src[k], data[k]))) return
+    if (src.library !== undefined) {
+      const library = src.library
+      if (
+        !valid(library) ||
+        Object.keys(library).length !== 2 ||
+        library.shelf !== data.library.shelf ||
+        !Array.isArray(library.log) ||
+        library.log.length !== data.library.log.length ||
+        data.library.log.some((v, i) => !matching(library.log[i], v))
+      )
+        return
+    }
     // Albums from before the time trials have no records.
     if (src.races !== undefined) {
       if (!Array.isArray(src.races) || src.races.length !== data.races.length) return

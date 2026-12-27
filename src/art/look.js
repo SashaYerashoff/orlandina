@@ -81,13 +81,14 @@ void main(){
 }
 `
 
-// Indexed by stage id + 1 (zero is the loft).
+// The loft, four seasons, and the night library.
 const looks = [
   [[1.034, 0.991, 0.926], [0.916, 0.947, 1.09], 0.918, 0.827, 0.02],
   [[1.041, 1.028, 0.989], [0.812, 0.911, 1.112], 1.168, 1.141, 0.713],
   [[1.116, 1.054, 0.912], [0.82, 0.862, 1.073], 1.194, 0.965, 0.491],
   [[1.105, 1.028, 0.973], [0.738, 0.898, 1.143], 1.176, 1.126, 0.872],
   [[1.052, 1.041, 1.093], [0.798, 0.88, 1.076], 1.291, 0.966, 0.339],
+  [[1.02, 0.989, 1.062], [0.905, 0.941, 1.128], 1.17, 0.943, 0.127],
 ]
 export class TravelLens {
   constructor(gl) {
@@ -134,7 +135,7 @@ export class TravelLens {
     const { target, uniforms: u } = this
     const { x, y } = gl.getDrawingBufferSize(this.size)
     if (x !== target.width || y !== target.height) target.setSize(x, y)
-    const [sunlight, shadow, bloom, r, mist] = looks[world + 1]
+    const [sunlight, shadow, bloom, r, mist] = looks[world === -2 ? 5 : world + 1]
     u.px.value.set(1 / x, 1 / y)
     u.clipPlanes.value.set(camera.near, camera.far)
     u.angle.value = Math.tan((camera.fov * Math.PI) / 360)

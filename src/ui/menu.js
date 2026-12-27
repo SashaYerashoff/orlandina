@@ -1,3 +1,4 @@
+import { bookSize, completed, dateLabel, pageIndex, passages, phrase, letters } from '../core/dreams.js'
 import { medalNames, clockText, deltaText, podium, hz, scoreTicks, tier } from '../core/records.js'
 import { postAlbum } from './postcards.js'
 import { stampCount } from '../play/airmail.js'
@@ -76,7 +77,93 @@ export function mainMenu(profile) {
     '</nav></section>'
   )
 }
+export function libraryScreen(profile, day, keys) {
+  const b = profile.data.library
+  const days = Array.from({ length: bookSize }, (_, age) => {
+    const stamp = day - age
+    const ix = pageIndex(stamp)
+    const best = b.log.find((r) => r[0] === stamp)
+    const read = !!(b.shelf & (1 << ix))
+    const word = phrase(stamp, read ? 15 : (best?.[1] ?? 0))
+    const date = age === 0 ? 'Сегодня' : age === 1 ? 'Вчера' : dateLabel(stamp)
+    const status = best
+      ? clockText(best[2]) + ' · ' + letters(best[1]) + '/4'
+      : age === 0
+        ? dateLabel(stamp)
+        : 'Открыть'
+    const tab = '<i class="spine dye-' + (ix % 4) + '">' + icon(read ? 'star' : 'book') + '</i>'
+    return act(
+      'night-' + stamp,
+      tab + '<b>' + date + '</b><strong>' + word + '</strong><small>' + status + '</small>',
+      'volume' + (read ? ' read' : ''),
+    )
+  })
+  return trim(
+    'Книга снов',
+    '<p class="race-copy">Каждый день полки меняются местами. Иди по синим книгам или прыгай по золотым за буквами. В воздухе ' +
+      key(keys.use) +
+      ' создаёт под лапами страницу.</p><nav class="archive">' +
+      days.join('') +
+      '</nav><p class="dream-count">' +
+      icon('star') +
+      ' Слов в словаре Маз · ' +
+      completed(b) +
+      ' / ' +
+      bookSize +
+      '</p>',
+    'Ночная библиотека · Выбери сон',
+    'nightstand',
+  )
+}
+export function endDream(s) {
+  const best = s.profile.data.library.log.find((r) => r[0] === s.day)
+  const line =
+    s.mask === 15
+      ? 'Маз · ' + passages[pageIndex(s.day)][1]
+      : 'Маз · Целое слово будет, если взять золотую букву в каждой главе.'
+  const summary =
+    '<div class="wordprint">' +
+    phrase(s.day, s.mask) +
+    '</div><p class="pencilled">' +
+    line +
+    '</p>' +
+    '<p class="dream-count">' +
+    icon('timer') +
+    clockText(s.ticks) +
+    '　·　Падения ' +
+    s.falls +
+    '</p>' +
+    '<p class="dream-record">' +
+    (s.better ? 'Новый рекорд' : 'Лучший сон · ' + clockText(best[2]) + ' · ' + letters(best[1]) + '/4') +
+    '</p>'
+  return trim(
+    s.mask === 15 ? 'Слово найдено!' : 'Сон до конца',
+    summary +
+      '<nav class="actions">' +
+      row('night-' + s.day, 'Ещё раз', 'rewind', 'primary') +
+      row('library', 'Другие сны', 'book') +
+      row('home', 'В мансарду', 'home') +
+      '</nav>',
+    'Ночная библиотека · ' + dateLabel(s.day),
+    'nightstand word-result',
+  )
+}
 export function pauseScreen(stage) {
+  if (stage.dream)
+    return trim(
+      'Книга снов',
+      '<nav class="actions">' +
+        row('resume', 'Продолжить', 'go', 'primary') +
+        row('reset', 'К закладке', 'flag') +
+        row('night-' + stage.day, 'Начать заново', 'rewind') +
+        row('library', 'Другие сны', 'book') +
+        row('photo', 'Фоторежим', 'camera') +
+        row('settings', 'Настройки', 'settings') +
+        row('home', 'В мансарду', 'home') +
+        '</nav>',
+      dateLabel(stage.day) + ' · ' + clockText(stage.ticks),
+      'small nightstand',
+    )
   if (stage.sprint)
     return trim(
       'Экспресс',
@@ -97,7 +184,7 @@ export function pauseScreen(stage) {
     '<nav class="actions">' +
       row('resume', 'Продолжить', 'go', 'primary') +
       row('book', 'Альбом', 'book') +
-      (home ? '' : row('atlas-' + stage.id, 'Маршрут и находки', 'path')) +
+      (home ? row('library', 'Книга снов', 'star') : row('atlas-' + stage.id, 'Маршрут и находки', 'path')) +
       row('outfits', 'Гардероб', 'coat') +
       row('photo', 'Фоторежим', 'camera') +
       (home
@@ -735,7 +822,7 @@ export class Menu {
     this.selected = index
     const el = this.buttons[index]
     el.classList.add('selected')
-    if (audible || this.page === 'atlas' || this.page === 'stamps')
+    if (audible || this.page === 'atlas' || this.page === 'stamps' || this.page === 'library')
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
   go(name, e) {

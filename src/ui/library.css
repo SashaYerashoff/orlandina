@@ -1,0 +1,189 @@
+.panel.nightstand {
+  background:
+    radial-gradient(ellipse at 63% -20%, #71387066, transparent 70%),
+    radial-gradient(ellipse at 18% 0%, #274884, #202046 76%, #13152d);
+  box-shadow:
+    inset 0 0 0 0.24rem #2d2040,
+    inset 0 0 0 0.32rem #ffc05f70,
+    0 0.24rem 0 #592732,
+    0 1rem 5rem #01141d80;
+}
+.panel.nightstand:not(.small) {
+  width: 48.6rem;
+}
+.panel.nightstand.word-result {
+  width: 30rem;
+}
+.nightstand .race-copy {
+  color: #f3e7dd;
+  max-width: 37.6rem;
+}
+.archive {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.86rem;
+}
+.archive .volume {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  text-align: center;
+  isolation: isolate;
+  border: 0.117rem solid #ddb37999;
+  background: linear-gradient(112deg, #244869, #172855 90%);
+  box-shadow:
+    0.115rem 0.15rem 0 #f3c282,
+    0.192rem 0.34rem 0 #0e0e29,
+    inset 0 0 0 0.207rem #312047,
+    inset 0 0 0 0.26rem #dba07158;
+  border-radius: 0.72rem 0.98rem 0.98rem 0.72rem;
+  padding: 0.94rem 0.4rem 0.86rem 0.4rem;
+  color: var(--ivory);
+  align-content: center;
+  justify-items: center;
+  gap: 0.213rem;
+}
+.archive .spine {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #037879;
+  box-shadow: 0.07rem 0.12rem 0.19rem #19142aaa;
+  width: 2.46rem;
+  height: 2.82rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  border-inline: 0.13rem solid #ffe6ae80;
+  color: #ffe7b0;
+  margin: -0.95rem 0 0.3rem;
+}
+.archive .spine .icon {
+  width: 1.28rem;
+  height: 1.28rem;
+  margin-top: -0.46rem;
+}
+.archive .dye-1 {
+  background: #bb3759;
+}
+.archive .dye-2 {
+  background: #8665bd;
+}
+.archive .dye-3 {
+  background: #bc6228;
+}
+.archive .volume b {
+  font: 800 1.36rem/1.26 var(--title);
+}
+.archive .volume strong {
+  font: 800 1.62rem/1.15 var(--title);
+  color: #ffc476;
+  white-space: nowrap;
+  letter-spacing: 0.037em;
+}
+.archive .volume small,
+.dream-record {
+  font-size: 0.886rem;
+  line-height: 1.3;
+  font-weight: 790;
+  color: #bde8ec;
+  font-variant-numeric: tabular-nums;
+}
+.archive .volume.read strong {
+  color: #fff094;
+}
+.archive .volume.selected {
+  background: linear-gradient(115deg, #4c478f, #8d4065);
+  border-color: #ffe69d;
+  box-shadow:
+    0.115rem 0.15rem 0 #f3c282,
+    0.192rem 0.34rem 0 #0e0e29,
+    inset 0 0 0 0.207rem #522044,
+    inset 0 0 0 0.28rem #ffdc7f,
+    0 0 1.1rem #ffe6ad4d;
+}
+.dream-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.59rem;
+  line-height: 1.36;
+  font-weight: 800;
+  font-size: 1.06rem;
+  color: #ffe7ad;
+  margin: 1.37rem 0 0;
+}
+.dream-count .icon {
+  height: 1.28em;
+  width: 1.28em;
+  color: var(--gold);
+}
+.wordprint {
+  color: #ffdc91;
+  font: 800 3.04rem/1.17 var(--title);
+  letter-spacing: 0.086em;
+}
+.pencilled {
+  color: var(--ivory);
+  font-size: 1.1rem;
+  font-weight: 710;
+  margin: 0.7rem auto;
+  line-height: 1.3;
+  max-width: 25rem;
+}
+.dream-record {
+  margin: 0.236rem 0 1rem;
+}
+.reading .watch b {
+  color: #ffdfa4;
+  white-space: pre;
+}
+@media (max-width: 680px) {
+  .archive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .archive .volume {
+    padding: 0.49rem 0.2rem 0.55rem 1.37rem;
+    gap: 0.052rem;
+  }
+  .archive .spine {
+    position: absolute;
+    left: 0.36rem;
+    top: 0;
+    width: 1.57rem;
+    height: 2.14rem;
+    margin: 0;
+  }
+  .archive .spine .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .archive .volume b {
+    font-size: 1.17rem;
+  }
+  .archive .volume strong {
+    font-size: 1.36rem;
+  }
+  .archive .volume small {
+    font-size: 0.8rem;
+  }
+  .panel.nightstand:not(.small) {
+    padding: 1.5rem 1.3rem;
+  }
+}
+@media (max-height: 510px) and (min-width: 681px) {
+  .archive .spine {
+    display: none;
+  }
+  .archive .volume {
+    padding: 0.39rem 0.14rem;
+    gap: 0;
+  }
+  .nightstand .race-copy {
+    margin: 0.14rem auto 0.5rem;
+  }
+  .panel.nightstand:not(.small) {
+    padding: 1rem 1.53rem;
+  }
+  .dream-count {
+    margin-top: 0.7rem;
+  }
+}

@@ -1,3 +1,4 @@
+import { readLibrary } from './dreams.js'
 import { record } from './records.js'
 import { AWARDS, CHAIR_COUNT, CLOTHES, SEASONS, SAVE_ID, hash } from './catalog.js'
 
@@ -20,6 +21,7 @@ function empty() {
     version: 1,
     worlds: SEASONS.map(stage),
     races: SEASONS.map(() => null),
+    library: readLibrary(),
     clothes: [],
     outfit: '',
     awards: [],
@@ -49,6 +51,7 @@ const token = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,60}$/.test(s)
 export function normalize(raw) {
   const fresh = empty()
   if (!raw || raw.version !== 1 || !Array.isArray(raw.worlds)) return fresh
+  fresh.library = readLibrary(raw.library)
   fresh.races = SEASONS.map((_, i) => record(raw.races?.[i]))
   fresh.worlds.forEach((s, i) => {
     const source = raw.worlds[i]

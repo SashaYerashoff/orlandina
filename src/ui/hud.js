@@ -1,3 +1,5 @@
+import { phrase } from '../core/dreams.js'
+import { pageHint } from '../play/library.js'
 import { clockText, deltaText, hz } from '../core/records.js'
 import { ringTolerance, steeringLimit } from '../play/airmail.js'
 import { AWARDS, CLOTHES, CHAIR_COUNT, SEASONS } from '../core/catalog.js'
@@ -107,10 +109,16 @@ export class Hud {
     }
     this.symbol.innerHTML = icon(w === 1 ? 'sun' : 'snow')
     this.comfort.className = w === 1 ? 'comfort noon' : 'comfort'
-    this.hold = w < 0 ? 6.31 : 4.71
+    this.lives.hidden = !!stage.dream
+    this.root.classList.toggle('reading', !!stage.dream)
+    this.hold = stage.dream ? 0 : w < 0 ? 6.31 : 4.71
     this.root.classList.toggle('racing', !!stage.sprint)
-    this.watch.hidden = !stage.sprint
-    this.blocks.hidden = !!stage.sprint
+    this.watch.hidden = !stage.sprint && !stage.dream
+    this.blocks.hidden = !!stage.sprint || !!stage.dream
+    this.inHall = false
+    this.watch.firstChild.outerHTML = icon(stage.dream ? 'book' : 'timer')
+    this.watch.lastChild.classList.remove('behind')
+    if (stage.dream) this.push(stage.level.chapters[0].title, 'Глава 1 из 4', 'book')
     this.chairs.hidden = w < 0 || !!stage.sprint
     this.lastPiece = -1
     this.boss.hidden = true
@@ -185,6 +193,16 @@ export class Hud {
           3.77,
         )
         pulse(this.comfort)
+        break
+      case 'nextChapter':
+        this.push(arg.level.chapters[arg.chapter].title, 'Глава ' + (arg.chapter + 1) + ' из 4', 'book')
+        break
+      case 'letter':
+        pulse(this.watch)
+        this.say('Закладка «' + arg.letter + '» · ' + (arg.ch + 1) + '-я буква', 1.967)
+        break
+      case 'wakePage':
+        this.say(pageHint, 3.98)
         break
       case 'behind':
         this.tracker.reset()
@@ -289,6 +307,10 @@ export class Hud {
     }
   }
   sense(stage) {
+    if (stage.dream) {
+      this.say(pageHint, 4.87)
+      return true
+    }
     if (stage.room) {
       this.say(stage.room.info.hint, 4.87)
       return true
@@ -361,7 +383,12 @@ export class Hud {
       this.watch.lastChild.classList.toggle('behind', !!msg && msg.delta > 0)
     }
     const room = stage.room
-    if (!stage.sprint) {
+    if (stage.dream) {
+      assign(this.watch.children[1], phrase(stage.day, stage.mask))
+      const q = stage.level.sheet
+      assign(this.watch.lastChild, !q.disabled ? '✦ ' + q.life.toFixed(1) + ' с' : clockText(stage.ticks))
+      this.watch.lastChild.classList.toggle('behind', !q.disabled && q.life < 0.68)
+    } else if (!stage.sprint) {
       this.blocks.hidden = !!room
       this.chairs.hidden = !!room || home
       this.watch.hidden = !room
@@ -380,13 +407,23 @@ export class Hud {
     }
     if (!room && this.inHall) this.watch.firstChild.outerHTML = icon('timer')
     this.inHall = !!room
-    const note = room
-      ? ''
-      : stage.sprint
-        ? stage.sprint.running
-          ? ''
-          : 'Экспресс · Сделай шаг, чтобы запустить таймер'
-        : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
+    const note = stage.dream
+      ? !stage.running
+        ? 'Найди четыре буквы на золотых книгах. ' + pageHint
+        : p.floor?.split
+          ? p.floor.split > 0
+            ? 'За буквой направо →'
+            : '← За буквой налево'
+          : p.floor?.timer > 1.46
+            ? 'Прыгай! Книга сейчас нырнёт.'
+            : ''
+      : room
+        ? ''
+        : stage.sprint
+          ? stage.sprint.running
+            ? ''
+            : 'Экспресс · Сделай шаг, чтобы запустить таймер'
+          : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
     if (this.tt === 0) {
       this.talk.hidden = true
       this.tip.hidden = !note

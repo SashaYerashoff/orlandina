@@ -95,7 +95,7 @@ export function postcard(g, id) {
   const border = 0.026 * size
   const ribbon = (narrow ? 0.154 : 0.111) * size
   const line = 0.0021 * size
-  const c = palettes[id + 1]
+  const c = id === -2 ? '#522873' : palettes[id + 1]
   g.save()
   const sheet = g.createLinearGradient(0, 0, 0.517 * w, h)
   sheet.addColorStop(0, '#fffae7')
@@ -130,8 +130,8 @@ export function postcard(g, id) {
       g.restore()
     }
   const middle = h - ribbon * 0.471
-  const day = sides[id + 1]
-  const place = locations[id + 1]
+  const day = id === -2 ? 'Книга снов' : sides[id + 1]
+  const place = id === -2 ? 'Библиотека' : locations[id + 1]
   g.textBaseline = 'middle'
   g.textAlign = 'left'
   g.fillStyle = c

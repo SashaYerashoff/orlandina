@@ -1,3 +1,4 @@
+import { bedside } from '../art/folio.js'
 import { cutGlass } from '../art/rose.js'
 import { souvenirs } from '../art/belltower.js'
 import { cartouche } from '../art/gilding.js'
@@ -61,6 +62,11 @@ export class LoftView {
       profile = stage.profile
     const scene = (this.scene = new T.Scene())
     this.hall = attic(scene, quality)
+    this.tome = bedside(
+      scene,
+      a.marks.find((m) => m.type === 'nightBook'),
+      profile,
+    )
     this.gallery = gallery(scene, a, profile)
     cutGlass(scene, a.portals, profile)
     this.souvenirs = souvenirs(scene, stage)
@@ -96,6 +102,7 @@ export class LoftView {
     const { profile, p, level } = stage,
       t = stage.time
     this.hall.step(t)
+    this.tome(profile.data.settings.motion ? t : 0)
     this.objects.step(profile)
     this.gallery(stage)
     this.souvenirs(t)

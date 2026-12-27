@@ -45,9 +45,13 @@ export class Photograph {
     for (const [o] of this.silhouettes) o.visible = false
     const head = cat.face.node
     const scale = cat.root.scale.x
-    const loft = stage.id < 0
+    const loft = stage.id === -1
     const p = stage.p
-    this.floor = loft ? 0.138 : max(-0.031, min(p.y - 0.271, p.lastGround.y + 0.163))
+    this.floor = stage.dream
+      ? p.y - 1.08
+      : loft
+        ? 0.138
+        : max(-0.031, min(p.y - 0.271, p.lastGround.y + 0.163))
     this.spots = ['Момент', 'Орландина', 'Портрет']
     this.angles = [
       null,
@@ -152,7 +156,7 @@ export class Photograph {
     const { yaw: a, pitch: b, distance: d } = this
     this.pivot.copy(this.anchor).add(this.shift)
     cam.position.set(d * sin(a) * cos(b), d * sin(b), d * cos(a) * cos(b)).add(this.pivot)
-    if (this.game.stage.id < 0) {
+    if (this.game.stage.id === -1) {
       cam.position.x = clamp(cam.position.x, -8.25, 8.25)
       cam.position.z = max(-6.144, cam.position.z)
       cam.position.y = min(cam.position.y, 9.847 - 0.747 * abs(cam.position.x))

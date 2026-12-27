@@ -188,7 +188,7 @@ export class Darkroom {
   save() {
     if (this.busy) return
     const id = this.game.stage.id
-    const name = fileLabel('png', id === -1 ? 'home' : SEASONS[id].key)
+    const name = fileLabel('png', id === -2 ? 'library' : id === -1 ? 'home' : SEASONS[id].key)
     const fail = () => {
       this.busy = false
       this.message('Браузер не смог сохранить снимок.')

@@ -92,7 +92,29 @@ export class FollowCamera {
     const factor = 1 + this.zoom
     const zspeed = clamp(p.vz * 0.066, -0.493, 0.253)
     let fov = 48
-    if (stage.room) {
+    if (stage.dream) {
+      const on = p.lastGround,
+        side = on.split || 0
+      const next =
+        on.rare && on.k < 6
+          ? stage.level.chapters[on.ch].side[on.k - 3]
+          : on.rare
+            ? stage.level.route[on.ch * 9 + 7]
+            : stage.level.route[on.index + 1]
+      const pull = side ? side * 0.576 : clamp(((next?.x ?? p.x) - p.x) * 0.241, -1.23, 1.23)
+      const d = (6.271 + 1.81 * narrow + 0.853 * Math.abs(side)) * factor
+      fov = 52.36 + narrow * 13.53
+      at.set(
+        p.x * 0.934 + sin(a) * d - pull * 0.637,
+        floor + (4.34 + 0.759 * narrow + 0.476 * Math.abs(side) + 0.16 * raised) * factor + this.pitch * d,
+        p.z + cos(a) * d,
+      )
+      target.set(
+        p.x * 0.946 + pull - sin(a) * 1.58,
+        floor + 0.651 + 0.238 * raised,
+        p.z - (side ? 3.11 : 2.516) * cos(a),
+      )
+    } else if (stage.room) {
       const on = p.lastGround,
         room = stage.room
       const x = p.x * 0.942
