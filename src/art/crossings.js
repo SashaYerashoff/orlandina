@@ -1,3 +1,4 @@
+import { sortingSide } from '../play/districts.js'
 import { baltic } from './baltic.js'
 import { fallen } from './momiji.js'
 import { parcel, garland, stringStar } from './north.js'
@@ -294,13 +295,18 @@ function taiko(b, f) {
 
 function packing(upper, f) {
   const { w, d } = f
-  const s = f.fork ? -f.fork.dir : f.leg === 1 || f.leg === 15 ? -1 : 1
-  const a = upper.at(s * (w / 2 + 0.419), 0, -0.46, (-s * PI) / 2)
+  const s = sortingSide(f)
+  const a = upper.at(s * (w / 2 + 0.419), 0, 0, (-s * PI) / 2)
   a.bar(0x812532, 0, -0.29, 0, d * 0.831, 0.611, 1.273)
+  const slot = a.at(0, 0, -0.037)
+  slot.box(0x08605d, 0, -0.011, 0, 1.21, 0.069, 1.12, 0, 'glaze')
+  slot.put('coin', gold, 0, 0.021, 0, 0.959, 0.012, 0.959, 0, 'foil')
+  slot.put('coin', 0x119189, 0, 0.028, 0, 0.837, 0.009, 0.837, 0, 'glaze')
   for (let j = -2; j <= 2; j++) {
+    if (!j) continue
     const q = 0.73 + 0.138 * cos(j * 1.13 + f.index)
-    parcel(a, j * d * 0.146, 0, 0.058, q, j % 2 ? pine : scarlet, gold, j * 0.17)
-    if (Math.abs(j) === 1) parcel(a, j * d * 0.146, 0.733 * q, 0.051, q * 0.797, indigo, cream, j * 0.29)
+    parcel(a, j * d * 0.158, 0, 0.058, q, j % 2 ? pine : scarlet, gold, j * 0.17)
+    if (Math.abs(j) === 1) parcel(a, j * d * 0.158, 0.733 * q, 0.051, q * 0.797, indigo, cream, j * 0.29)
   }
   for (const e of ends) a.bar(wood, d * 0.39 * e, 1.54, -0.54, 0.18, 3.11, 0.18)
   garland(a, [-d * 0.392, 2.92, -0.54], [d * 0.392, 2.92, -0.54], 0.604, 12)

@@ -115,6 +115,9 @@ export const districtNames = [
   ['Сортировочный цех', 'Мост под сиянием', 'Мастерская часов', 'Зал упаковщика'],
 ]
 
+// The box carrier parks in the middle slot, opposite the airmail exit.
+export const sortingSide = (f) => (f.fork ? -f.fork.dir : 1)
+
 export function drift(f, time, p, dt) {
   const phase = time * 1.46 + f.index * 1.97
   const { x, y } = f.origin

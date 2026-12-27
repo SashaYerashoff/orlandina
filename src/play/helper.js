@@ -1,8 +1,14 @@
 import { saturate, mix } from '../cat/kinematics.js'
+import { sortingSide } from './districts.js'
 const { sin, cos, atan2, PI, min, max, exp } = Math
 const smooth = (x) => saturate(x) ** 2 * (3 - 2 * saturate(x))
 
 function dock(f) {
+  // Carriages have a broad trim and sorting tables have a brass berth.
+  // On the lifts and snowbanks the landing spot is inside the deck.
+  if (f.kind === 'sorting') return { x: f.x + sortingSide(f) * (f.w * 0.5 + 0.456), y: f.y + 0.025, z: f.z }
+  if (f.kind === 'freight' || f.kind === 'snow')
+    return { x: f.x + f.w * 0.5 - 0.54, y: f.y + 0.004, z: f.z + 0.51 }
   const end = f.kind === 'arena'
   return {
     x: f.x + f.w * 0.5 + (end ? 0.921 : 0.456),
@@ -16,7 +22,6 @@ function leap(bot, f, time, duration, arc) {
     fromX: bot.x,
     fromY: bot.y,
     fromZ: bot.z,
-    ...a,
     f,
     time,
     duration,
@@ -26,7 +31,7 @@ function leap(bot, f, time, duration, arc) {
 }
 
 // The middle belt's return stroke winds the little parcel carrier.
-// A direct turn of its key also works. It follows over the two gaps
+// A direct turn of its key also works. It follows across the factory
 // on spring boots and has enough charge to stop one wrapping cycle.
 export function windUp(stage, m, i, d, dt) {
   const { p, time, emit, profile, level } = stage
@@ -71,7 +76,8 @@ export function windUp(stage, m, i, d, dt) {
     const next = bot.f.index + 1
     if (next === 21 && p.z < m.z - 0.71) leap(bot, level.route[21], time, 0.848, 2.104)
     if (next >= 22 && level.route[next] && p.z < bot.f.z - 2.106) {
-      leap(bot, level.route[next], time, 1.137, 2.72)
+      const lag = bot.f.z - p.z
+      leap(bot, level.route[next], time, lag > 10.67 ? 0.798 : 1.137, 2.72)
     }
     if (bot.air) emit('helperHop')
   }
@@ -79,9 +85,10 @@ export function windUp(stage, m, i, d, dt) {
   if (h) {
     const u = saturate((time - h.time) / h.duration)
     const blend = u * (0.749 + u * (0.753 - 0.502 * u))
-    bot.x = mix(h.fromX, h.x, blend)
-    bot.z = mix(h.fromZ, h.z, blend)
-    bot.y = mix(h.fromY, h.y, u) + h.arc * 4 * u * (1 - u)
+    const target = dock(h.f)
+    bot.x = mix(h.fromX, target.x, blend)
+    bot.z = mix(h.fromZ, target.z, blend)
+    bot.y = mix(h.fromY, target.y, u) + h.arc * 4 * u * (1 - u)
     bot.jet = sin(PI * u)
     face = h.yaw
     if (u >= 1) {
@@ -90,7 +97,7 @@ export function windUp(stage, m, i, d, dt) {
       bot.startle = 1
       emit('helperLand')
     }
-  }
+  } else if (bot.f.leg) Object.assign(bot, dock(bot.f))
   bot.yaw += atan2(sin(face - bot.yaw), cos(face - bot.yaw)) * (1 - exp(-dt * (7 + bot.jet * 3)))
 }
 

@@ -84,3 +84,43 @@ test('meeting the porter keeps the player in control and honours reduced motion'
     assert.ok(p.moveAmount > 5)
   }
 })
+
+test('the porter plants both boots on each moving load and reaches the tree on his own berth', () => {
+  const { run, p } = setup()
+  run.step(dt, { use: true })
+  for (const f of run.level.route.slice(21)) {
+    spawn(p, f)
+    for (let t = 0; t < 247 && run.helper.f !== f; t++) run.step(dt, {})
+    const b = run.helper
+    assert.equal(b.f.index, f.index)
+    for (let t = 0; t < 87; t++) {
+      run.step(dt, {})
+      assert.ok(Math.abs(b.y - f.y) < 0.029)
+      if (f.kind === 'snow' || f.kind === 'freight') {
+        assert.ok(Math.abs(b.x - f.x) + 0.45 < f.w / 2)
+        assert.ok(Math.abs(b.z - f.z) + 0.45 < f.d / 2)
+        assert.ok(Math.abs(b.x - f.x - f.w / 2 + 0.54) < 0.001)
+      }
+      if (f.kind === 'sorting') {
+        assert.ok(Math.abs(Math.abs(b.x - f.x) - f.w / 2 - 0.456) < 0.001)
+        if (f.fork) assert.equal(Math.sign(b.x - f.x), -f.fork.dir)
+      }
+    }
+  }
+})
+
+test('the porter keeps up when the cat takes all three postal flights', async () => {
+  const { pilotMail } = await import('../tools/post.mjs')
+  const { run, p } = setup()
+  run.step(dt, { use: true })
+  for (const lane of run.level.lanes) {
+    spawn(p, lane.from)
+    const control = pilotMail(run, lane)
+    for (let i = 0; i < 1700 && p.floor !== lane.to; i++) run.step(dt, control())
+    assert.equal(p.floor?.index, lane.to.index)
+    assert.ok(lane.to.index - run.helper.f.index <= 2, 'more than two stops behind')
+    for (let i = 0; i < 258; i++) run.step(dt, {})
+    assert.equal(run.helper.f.index, lane.to.index)
+  }
+  assert.ok(run.helper.ready)
+})
