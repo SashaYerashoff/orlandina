@@ -1,3 +1,4 @@
+import { glassFound, starFound } from './inlay.js'
 import { districtNames } from './districts.js'
 import { stamped } from './airmail.js'
 import { bellFound } from './bells.js'
@@ -127,6 +128,14 @@ export function sections(profile, id, level = makeCourse(id)) {
       c.clue ||= clue.clothing
     }
   }
+  const glass = get(level.door.from.index)
+  if (glass.accessible)
+    glass.window = {
+      name: level.door.info.name,
+      dir: level.door.info.dir,
+      found: glassFound(world),
+      star: starFound(world),
+    }
   for (const lane of level.lanes) {
     const c = get(lane.from.index)
     if (c.accessible) c.mail = { n: lane.n, got: stamped(world, lane.n), name: lane.name, dir: lane.dir }

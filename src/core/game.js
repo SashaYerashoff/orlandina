@@ -562,6 +562,9 @@ export class Game {
       case 'picture':
         this.open('easel')
         break
+      case 'behind':
+      case 'inlayFall':
+      case 'outside':
       case 'reset':
         this.follow.reset()
         if (this.stage?.boss?.fighting) this.audio.play(SEASONS[this.stage.id].key)

@@ -186,6 +186,27 @@ export class Hud {
         )
         pulse(this.comfort)
         break
+      case 'behind':
+        this.tracker.reset()
+        this.say(arg.info.hint, 5.84)
+        this.push(arg.info.name, 'Тайный зал', 'stamp')
+        break
+      case 'inlayFall':
+        this.say(arg.falls > 1 ? arg.info.hint : 'Ещё попытка. Все жизни на месте!', 3.57)
+        break
+      case 'outside':
+        this.tt = 0
+        break
+      case 'windowPrize':
+        this.push(
+          arg.title,
+          (arg.first ? 'Витражи · ' + arg.glass : 'Звёзды · ' + arg.stars) + ' из 4',
+          arg.star ? 'star' : 'stamp',
+        )
+        break
+      case 'inlayStar':
+        this.say('Звезда у тебя. Донеси её до витража у выхода!', 3.74)
+        break
       case 'paperFlight':
         this.tt = 0
         this.runway.hidden = false
@@ -268,6 +289,10 @@ export class Hud {
     }
   }
   sense(stage) {
+    if (stage.room) {
+      this.say(stage.room.info.hint, 4.87)
+      return true
+    }
     if (stage.boss?.fighting || stage.ending) return false
     const tracking = !!this.tracker.search.spot
     if (this.tracker.search.toggle(stage)) {
@@ -335,11 +360,33 @@ export class Hud {
       assign(this.watch.lastChild, aux)
       this.watch.lastChild.classList.toggle('behind', !!msg && msg.delta > 0)
     }
-    const note = stage.sprint
-      ? stage.sprint.running
-        ? ''
-        : 'Экспресс · Сделай шаг, чтобы запустить таймер'
-      : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
+    const room = stage.room
+    if (!stage.sprint) {
+      this.blocks.hidden = !!room
+      this.chairs.hidden = !!room || home
+      this.watch.hidden = !room
+      if (room) {
+        if (!this.inHall) this.watch.firstChild.outerHTML = icon('star')
+        assign(this.watch.children[1], room.star ? 'Звезда у тебя' : room.info.name)
+        assign(
+          this.watch.lastChild,
+          room.hold
+            ? '❄ ' + Math.ceil(room.hold) + ' с'
+            : room.recharge
+              ? Math.ceil(room.recharge) + ' с'
+              : '',
+        )
+      }
+    }
+    if (!room && this.inHall) this.watch.firstChild.outerHTML = icon('timer')
+    this.inHall = !!room
+    const note = room
+      ? ''
+      : stage.sprint
+        ? stage.sprint.running
+          ? ''
+          : 'Экспресс · Сделай шаг, чтобы запустить таймер'
+        : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
     if (this.tt === 0) {
       this.talk.hidden = true
       this.tip.hidden = !note
@@ -375,7 +422,7 @@ export class Hud {
       }
       if (id === 1 || id === 3) {
         this.comfort.classList.toggle('danger', stage.heat < 0.28)
-        this.comfort.hidden = b.fighting
+        this.comfort.hidden = !!room || b.fighting
         this.energy.style.width = stage.heat * 100 + '%'
       }
     }

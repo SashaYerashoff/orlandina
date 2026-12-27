@@ -100,7 +100,9 @@ export function pauseScreen(stage) {
       (home ? '' : row('atlas-' + stage.id, 'Маршрут и находки', 'path')) +
       row('outfits', 'Гардероб', 'coat') +
       row('photo', 'Фоторежим', 'camera') +
-      (home ? row('free', 'Свободное разрушение', 'brick') : row('reset', 'К сохранению', 'paw')) +
+      (home
+        ? row('free', 'Свободное разрушение', 'brick')
+        : row('reset', stage.room ? 'Выйти из тайника' : 'К сохранению', 'paw')) +
       row('settings', 'Настройки', 'settings') +
       (home ? row('title', 'Главное меню', 'home') : row('home', 'В мансарду', 'home')) +
       '</nav>',
@@ -473,6 +475,7 @@ export function routeScreen(profile, id, stage) {
             c.clothes ? icon('coat') + c.clothes : '',
             c.gold ? icon('star') : '',
             c.bell ? icon('bell') : '',
+            c.window ? icon(c.window.star ? 'star' : 'stamp') : '',
             c.mail
               ? '<span class="mail-note ' +
                 (c.mail.got ? 'done' : '') +
@@ -494,6 +497,19 @@ export function routeScreen(profile, id, stage) {
           c.name +
           '</b>' +
           (c.clue ? '<small>' + c.clue + '</small>' : '') +
+          (c.window
+            ? '<small class="mail-clue">' +
+              (c.window.star ? '★ ' : c.window.found ? 'Витраж · ' : 'За рамой · ') +
+              c.window.name +
+              (c.window.found
+                ? c.window.star
+                  ? ''
+                  : ' · найди звезду'
+                : c.window.dir > 0
+                  ? ' · справа'
+                  : ' · слева') +
+              '</small>'
+            : '') +
           (c.mail && !c.mail.got
             ? '<small class="mail-clue">За маркой «' +
               c.mail.name +
@@ -719,7 +735,8 @@ export class Menu {
     this.selected = index
     const el = this.buttons[index]
     el.classList.add('selected')
-    if (audible) el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (audible || this.page === 'atlas' || this.page === 'stamps')
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
   go(name, e) {
     this.sound(name === 'back' ? 'back' : 'ok')

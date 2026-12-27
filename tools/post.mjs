@@ -3,7 +3,6 @@ import { Collection } from '../src/core/collection.js'
 import { spawn } from '../src/play/avatar.js'
 import { mailPoint } from '../src/play/airmail.js'
 import { steer } from './traverse.mjs'
-import { pathToFileURL } from 'node:url'
 
 export function pilotMail(s, lane, collect = true) {
   const path = [lane.from, ...lane.pads, lane.to]
@@ -79,7 +78,7 @@ export function airmail(
   }
   return { s, events, lane, visited }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   for (let id = 0; id < 4; id++)
     for (let n = 0; n < 3; n++) {
       if (process.argv[2] && +process.argv[2] !== id * 3 + n) continue

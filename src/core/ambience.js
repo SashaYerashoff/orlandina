@@ -60,7 +60,7 @@ export class ScenerySound {
   step(stage, cam) {
     const pair = this.current
     if (!pair) return
-    const { volume, pan } = listen(stage.level.sources ?? [], stage.p, cam, this.state)
+    const { volume, pan } = listen(stage.room ? [] : (stage.level.sources ?? []), stage.p, cam, this.state)
     const t = this.audio.ac.currentTime
     pair.volume.gain.setTargetAtTime(volume, t, 0.146)
     pair.panner?.pan.setTargetAtTime(pan, t, 0.184)

@@ -92,7 +92,27 @@ export class FollowCamera {
     const factor = 1 + this.zoom
     const zspeed = clamp(p.vz * 0.066, -0.493, 0.253)
     let fov = 48
-    if (loft) {
+    if (stage.room) {
+      const on = p.lastGround,
+        room = stage.room
+      const x = p.x * 0.942
+      const d = (6.483 + 1.336 * narrow) * factor
+      const targetPad = on.side === 2 ? room.level.route[6] : room.level.surfaces[on.index + 1]
+      const fork = on.index === 4
+      const drift =
+        on.index === 9 ? 0 : fork ? room.dir * 0.474 : clamp(((targetPad?.x ?? 0) - p.x) * 0.264, -1.23, 1.23)
+      fov = 51.6 + narrow * 12.6
+      at.set(
+        x + sin(a) * d - drift * 0.566,
+        floor + (4.014 + 0.68 * narrow + 0.17 * raised + (fork ? 0.691 : 0)) * factor + this.pitch * d,
+        p.z + cos(a) * d,
+      )
+      target.set(
+        x + drift - sin(a) * 1.579,
+        floor + 0.521 + 0.227 * raised,
+        p.z - (on.index === 9 ? 1.146 : 2.287) * cos(a),
+      )
+    } else if (loft) {
       const inRoom = smooth((p.z + 3.45) / 5.8)
       const nearSide = smooth((abs(p.x) - 4.5) / 4.3)
       fov = 46.712 + narrow * 12.3
@@ -314,7 +334,9 @@ export class FollowCamera {
       // Lean into the outer lane to show both the next landing and the exit.
       const step = p.lastGround.walk ?? p.lastGround.lane
       const walk = step?.lane ?? level.walk
-      const forkDir = allowed ? (p.lastGround.fork?.dir ?? 0) : 0
+      const forkDir = allowed
+        ? (p.lastGround.fork?.dir ?? (!stage.sprint ? p.lastGround.picture?.gateway?.dir : 0) ?? 0)
+        : 0
       this.post = this.cut ? forkDir : damp(this.post, forkDir, 5.929, dt)
       if (allowed && abs(this.post) > 0.001) {
         at.x -= this.post * 0.887

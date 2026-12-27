@@ -1,3 +1,4 @@
+import { approachFrame, stepRoom, leaveRoom } from './inlay.js'
 import { postOffice, airInput, resetMail, stamped } from './airmail.js'
 import { approachBell, bellFound } from './bells.js'
 import { putBack, hidingPrompt } from './cardboard.js'
@@ -141,6 +142,14 @@ export class Journey {
   landing(f) {
     const p = this.p
     if (f.kind === 'lily') scatter(this.level.school, f.x, f.z, 0.959)
+    if (f.picture && !this.w.opened.includes('inlay')) {
+      const direction = f.picture.gateway.dir > 0 ? 'справа' : 'слева'
+      this.hint(
+        'glass',
+        'Витраж ' + direction + ' ведёт в тайный зал. Запрыгни на площадку и нажми {use}.',
+        45,
+      )
+    }
     if (!this.sprint && f.fork && !stamped(this.w, f.fork.n)) {
       const side = f.fork.dir > 0 ? 'справа' : 'слева'
       this.hint(
@@ -228,6 +237,7 @@ export class Journey {
     return true
   }
   respawn(pay = true) {
+    if (this.room) return leaveRoom(this, false)
     const { p, level } = this
     if (pay) {
       this.profile.data.stats.falls++
@@ -530,6 +540,7 @@ export class Journey {
     }
   }
   step(dt, i) {
+    if (this.room) return stepRoom(this, dt, i)
     if (this.ended || (this.sprint && !this.sprint.start(i))) return
     this.time += dt
     this.comboTime = max(0, this.comboTime - dt)
@@ -565,6 +576,7 @@ export class Journey {
     this.items(dt)
     if (this.id === 2) dig(this)
     this.marks(dt, i)
+    if (approachFrame(this, i)) return
     this.enemies(dt, i)
     if (this.sprint) this.sprint.update(this)
     else tickBoss(this, i, dt)

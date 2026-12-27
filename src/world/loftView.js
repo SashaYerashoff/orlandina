@@ -1,3 +1,4 @@
+import { cutGlass } from '../art/rose.js'
 import { souvenirs } from '../art/belltower.js'
 import { cartouche } from '../art/gilding.js'
 import { gramophone } from '../art/gramophone.js'
@@ -61,6 +62,7 @@ export class LoftView {
     const scene = (this.scene = new T.Scene())
     this.hall = attic(scene, quality)
     this.gallery = gallery(scene, a, profile)
+    cutGlass(scene, a.portals, profile)
     this.souvenirs = souvenirs(scene, stage)
     this.deck = gramophone(scene)
     this.case = cabinet(scene, stage)

@@ -1,3 +1,4 @@
+import { frameDoor } from './inlay.js'
 import { makeLanes, flightMotion, resetMail } from './airmail.js'
 import { districts, distribute, drift } from './districts.js'
 import { bellWalk, moveWalk } from './bells.js'
@@ -404,11 +405,13 @@ export function makeCourse(id) {
   const last = route.at(-1)
   const lanes = makeLanes(id, junction, route, surfaces, items, platform, mark)
   for (const lane of lanes) resetMail(lane)
+  const door = frameDoor(id, route, surfaces, platform)
   const walk = bellWalk(id, route, surfaces, platform, mark)
   return {
     walk,
     junction,
     lanes,
+    door,
     yard:
       id === 3
         ? {

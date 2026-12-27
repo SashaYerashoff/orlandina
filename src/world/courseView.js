@@ -1,3 +1,5 @@
+import { InnerHall } from './behind.js'
+import { sideFrame } from '../art/rose.js'
 import { pace } from '../art/pace.js'
 import { mailDeck, windSign, postRings } from '../art/airmail.js'
 import { crossing } from '../art/crossings.js'
@@ -65,13 +67,15 @@ export class CourseView {
       const b = new Craft(scene, f.x, f.y, f.z)
       const upper = new Craft(b.node)
       if (f.fork) windSign(upper, f)
-      const shift = f.lane
-        ? mailDeck(b, f)
-        : f.walk
-          ? bellDeck(b, f, upper)
-          : f.leg
-            ? crossing(b, f, upper, site.id, this.surfaceArt, quality)
-            : this.surfaceArt(b, f, quality, upper)
+      const shift = f.gateway
+        ? sideFrame(b, f, stage)
+        : f.lane
+          ? mailDeck(b, f)
+          : f.walk
+            ? bellDeck(b, f, upper)
+            : f.leg
+              ? crossing(b, f, upper, site.id, this.surfaceArt, quality)
+              : this.surfaceArt(b, f, quality, upper)
       const node = b.bake()
       const scenery = upper.bake()
       const open =
@@ -151,6 +155,7 @@ export class CourseView {
     this.unscreen = silhouette(cat)
   }
   event(name, arg) {
+    if (this.stage.room || this.hall) return
     if ((name === 'heelDrop' || name === 'rubber') && this.vapour) {
       const at = vec(arg.x, arg.y + 0.127, arg.z)
       for (let j = 0; j < 24; j++) {
@@ -218,8 +223,27 @@ export class CourseView {
     }
     this.pickups.event(name, arg, this.stage)
   }
+  leaveHall() {
+    if (!this.hall) return
+    this.hall.dispose()
+    this.hall = null
+    this.scene = this.outside
+    this.outside = null
+    this.scene.add(this.cat.root)
+  }
   step(dt, camera) {
     const { stage, cat } = this
+    if (stage.room) {
+      if (this.hall?.room !== stage.room) {
+        this.leaveHall()
+        this.outside = this.scene
+        this.hall = new InnerHall(stage, cat, this.quality)
+        this.scene = this.hall.scene
+      }
+      this.hall.step(stage)
+      return
+    }
+    this.leaveHall()
     const { level, p, time: t } = stage
     windThroughTrees(t)
     bambooTime(t)
@@ -315,6 +339,7 @@ export class CourseView {
     this.drops?.step(t, cat, p)
   }
   dispose() {
+    this.leaveHall()
     this.unscreen()
     this.cat.root.removeFromParent()
     this.air.dispose()

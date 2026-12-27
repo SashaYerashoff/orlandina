@@ -668,6 +668,24 @@ export class Sound {
       case 'grip':
         this.rub(4300, 1270, 0.271, 0.27)
         break
+      case 'behind':
+      case 'outside':
+        this.rub(2391, 521, 0.47, 0.283)
+        this.knock(848, 0.607, 0.122, 0.061, 1.91)
+        break
+      case 'sunStep':
+      case 'stopClock':
+        this.knock(304, 0.379, 0.177, 0, 1.4)
+        this.rub(247, 1539, 0.496, 0.217)
+        break
+      case 'inlayStar':
+      case 'windowPrize':
+        this.knock(1305, 0.68, 0.138, 0, 1.337)
+        this.rub(4271, 1729, 0.276, 0.185, 0.049)
+        break
+      case 'inlayFall':
+        this.rub(1193, 370, 0.386, 0.134)
+        break
       case 'finishRace':
         this.rub(213, 2541, 0.44, 0.233)
         this.knock(581, 0.71, 0.18, 0.074, 1.05)
