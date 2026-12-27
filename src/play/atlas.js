@@ -145,9 +145,84 @@ export function sections(profile, id, level = makeCourse(id)) {
     c.finished = c.here + c.chairs + c.clothes === 0
     if (get(level.walk.entry) === c && c.accessible)
       c.bell = bellFound(world) ? level.walk.name + ' на раме в мансарде.' : level.walk.hint
+    c.mementos = Number(!!c.bell) + (c.window ? 2 : 0) + Number(!!c.mail)
+    c.taken =
+      Number(!!c.bell && bellFound(world)) +
+      Number(!!c.window?.found) +
+      Number(!!c.window?.star) +
+      Number(!!c.mail?.got)
+    c.explored = c.finished && c.taken === c.mementos
     if (!c.accessible) c.clue = ''
     else if (c.finished)
-      c.clue = c.home ? 'Все находки собраны. Проверь пол в мансарде.' : 'Здесь всё собрано.'
+      c.clue = c.home
+        ? 'Остались детали на полу в мансарде.'
+        : c.explored
+          ? 'Здесь всё собрано.'
+          : 'Детали собраны. Остались секреты.'
   }
   return chapters
+}
+
+export function hiddenWays(profile, id, level = makeCourse(id)) {
+  const w = profile.data.worlds[id]
+  const rows = sections(profile, id, level)
+  const { walk, door, lanes } = level
+  const routes = [
+    {
+      key: 'bell',
+      icon: 'bell',
+      title: walk.name,
+      from: walk.from,
+      dir: walk.dir,
+      pads: walk.pads.slice(0, 3),
+      goal: walk.bell,
+      found: bellFound(w),
+      guide: walk.hint,
+      type: 'Колокольчик',
+      destination: 'Колокольчик',
+    },
+    {
+      key: 'glass',
+      icon: 'stamp',
+      title: door.info.name,
+      from: door.from,
+      dir: door.info.dir,
+      pads: [door.f],
+      goal: door,
+      found: starFound(w),
+      type: 'Тайный зал',
+      destination: 'Витраж',
+      guide: starFound(w)
+        ? 'Витраж и звезда уже на раме в мансарде. Можно пройти зал ещё раз.'
+        : glassFound(w)
+          ? 'Вернись в зал и сверни за звездой на середине пути.'
+          : 'Перепрыгни на площадку с витражом и войди за раму.',
+    },
+    ...lanes.map((l) => ({
+      key: 'mail' + l.n,
+      icon: 'letter',
+      title: l.name,
+      from: l.from,
+      dir: l.dir,
+      pads: l.pads,
+      goal: l.letter,
+      found: stamped(w, l.n),
+      type: 'Почта Маз',
+      destination: 'Самолётик',
+      guide:
+        'По конвертам к самолётику. ' +
+        ['Пролети сквозь кольцо.', 'Собери обе печати.', 'Собери три печати за рейс.'][l.n],
+    })),
+  ].sort((a, b) => a.from.index - b.from.index)
+  for (const trail of routes) {
+    const c = rows.findLast((c) => c.index <= trail.from.index)
+    trail.flag = c
+    trail.total = trail.key === 'glass' ? 2 : 1
+    trail.count = trail.key === 'glass' ? Number(glassFound(w)) + Number(starFound(w)) : Number(trail.found)
+  }
+  return routes
+}
+
+export function trailFor(profile, id, key, level) {
+  return hiddenWays(profile, id, level).find((t) => t.key === key && t.flag.accessible)
 }

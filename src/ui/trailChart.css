@@ -1,0 +1,184 @@
+.panel.trails {
+  width: 53rem;
+}
+.trail-layout {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  align-items: center;
+  gap: 1.55rem;
+}
+.trail-chart {
+  position: relative;
+  margin: 0;
+  transform: rotate(-1.72deg);
+  filter: drop-shadow(0.14rem 0.53rem 0.31rem #05102390);
+}
+.trail-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-shadow: none;
+}
+.chart-point {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.trail-layout:has(.trace-button:nth-child(1).selected) .focus-0,
+.trail-layout:has(.trace-button:nth-child(2).selected) .focus-1,
+.trail-layout:has(.trace-button:nth-child(3).selected) .focus-2,
+.trail-layout:has(.trace-button:nth-child(4).selected) .focus-3,
+.trail-layout:has(.trace-button:nth-child(5).selected) .focus-4,
+.chart-point:hover {
+  box-shadow:
+    0 0 0 0.17rem #914627,
+    0 0 0 0.33rem #fff5a2,
+    0 0.157rem 0.75rem #a63620ed;
+}
+.trail-notes {
+  text-align: left;
+}
+.trail-notes p {
+  margin: 0 0 0.841rem;
+  color: #ffe4a6;
+  line-height: 1.32;
+  font-size: 1.04rem;
+  font-weight: 790;
+}
+.trail-notes p .icon {
+  margin-right: 0.45rem;
+  width: 1em;
+  height: 1em;
+  color: var(--gold);
+  vertical-align: -0.118em;
+}
+.trail-notes nav {
+  display: grid;
+  gap: 0.45rem;
+}
+.trace-button {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.814rem;
+  padding: 0.62rem 0.831rem;
+  color: var(--ivory);
+  font-size: 1.061rem;
+  text-align: left;
+  background: #062639ab;
+  border: 0.127rem solid #488d8d85;
+  border-radius: 0.926rem;
+}
+.trace-button > i {
+  background: #0b444f;
+  border: 0.105em solid #5d8a85;
+  font-style: normal;
+  color: var(--gold);
+  width: 2.1em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 990;
+}
+.trace-button .icon {
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--gold);
+}
+.trace-button > strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.941em;
+  color: var(--gold);
+}
+.trace-button b {
+  display: flex;
+  align-items: center;
+  gap: 0.412em;
+  font-weight: 910;
+  line-height: 1.2;
+}
+.trace-button small {
+  display: block;
+  color: #cfdfde;
+  font-size: 0.856em;
+  font-weight: 740;
+  line-height: 1.227;
+  padding-top: 0.17rem;
+}
+.trace-button.done > strong .icon {
+  color: #8bf9c5;
+}
+.trace-button:not(:disabled).selected {
+  border-color: var(--gold);
+  background: #1c6971;
+}
+.trace-button:not(:disabled).selected > i {
+  background: var(--gold);
+  color: #542f2f;
+  text-shadow: none;
+  border-color: #ffe8b7;
+}
+.trace-button:disabled {
+  opacity: 0.751;
+}
+.panel.atlas .postcard .find-secret {
+  color: #ffe7a4;
+}
+@media (min-width: 1040px) {
+  .panel.atlas .postcard .paint {
+    width: 69%;
+  }
+  .panel.atlas .postcard .option {
+    margin-top: 0.42rem;
+  }
+}
+@media (max-width: 728px) {
+  .trail-layout {
+    display: block;
+  }
+  .panel.trails {
+    padding: 1.44rem 1.24rem;
+  }
+  .trail-chart {
+    display: none;
+  }
+  .trail-notes p {
+    text-align: center;
+  }
+  .trace-button {
+    padding: 0.596rem;
+    gap: 0.655rem;
+  }
+  .trace-button > i {
+    width: 1.977em;
+  }
+  .panel.atlas .postcard {
+    min-width: 0;
+  }
+  .panel.atlas .postcard .option {
+    max-width: 95%;
+    margin-inline: auto;
+  }
+}
+@media (max-height: 500px) {
+  .panel.trails {
+    padding: 0.74rem 1.293rem;
+  }
+  .trail-chart {
+    width: 82%;
+    justify-self: center;
+  }
+  .trail-notes p {
+    font-size: 0.897rem;
+    margin-bottom: 0.536rem;
+  }
+  .trace-button {
+    font-size: 1.013rem;
+    padding: 0.312rem 0.641rem;
+  }
+}

@@ -11,6 +11,7 @@ import { Sound } from './audio.js'
 import { FollowCamera } from './camera.js'
 import { SEASONS } from './catalog.js'
 import { Loft } from '../play/loft.js'
+import { trailFor } from '../play/atlas.js'
 import { Library, dreamId } from '../play/library.js'
 import { bookSize, localDay } from './dreams.js'
 import { express } from '../play/express.js'
@@ -206,7 +207,10 @@ export class Game {
       show(galleryPanel(profile, this.chosen), 'glass-play', false)
       this.gallery = new Showcase(this, this.chosen)
     } else if (page === 'portal') show(panels.seasonScreen(profile, this.chosen, stage?.id === -1))
-    else if (page === 'atlas') {
+    else if (page === 'ways') {
+      const guide = panels.waysScreen(profile, this.chosen, stage)
+      show(guide.html, guide.focus)
+    } else if (page === 'atlas') {
       const id = this.chosen
       const checkpoint = stage?.id === id ? stage.checkpoint : profile.data.worlds[id].checkpoint
       show(panels.routeScreen(profile, id, stage), 'visit-' + id + '-' + checkpoint)
@@ -383,6 +387,24 @@ export class Game {
         this.chosen = selected
         this.open('atlas')
         break
+      case 'ways':
+        this.chosen = selected
+        this.open('ways')
+        break
+      case 'seek': {
+        if (
+          !this.stage ||
+          this.stage.sprint ||
+          this.stage.dream ||
+          !(this.stage.id === selected || this.stage.id === -1) ||
+          !SEASONS[selected]
+        )
+          break
+        const local = this.stage.id === selected
+        const trail = trailFor(this.profile, selected, at, local ? this.stage.level : undefined)
+        if (trail) this.travel(selected, false, null, trail.flag.index, at)
+        break
+      }
       case 'visit':
         this.travel(selected, false, null, Number(at))
         break
@@ -483,7 +505,7 @@ export class Game {
       gl.setRenderTarget(previous)
     }
   }
-  travel(id, fromStart = false, restore = null, startAt = null) {
+  travel(id, fromStart = false, restore = null, startAt = null, target = null) {
     const dream = id === dreamId
     const home = id === -1
     const back = this.stage?.id ?? -1
@@ -508,6 +530,13 @@ export class Game {
       this.follow.reset()
       this.resume()
       this.hud.begin(next)
+      if (target) {
+        const trail = trailFor(this.profile, id, target, next.level)
+        if (trail) {
+          this.hud.tracker.search.follow(next, trail)
+          this.hud.push(trail.title, 'По следу · ' + trail.type, trail.icon)
+        }
+      }
       for (const id of this.pending) this.hud.event('badge', id)
       this.audio.play(
         dream ? 'loft' : home ? sleeve[next.deck.slot][0] : SEASONS[id].key,

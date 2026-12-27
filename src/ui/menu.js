@@ -3,7 +3,8 @@ import { medalNames, clockText, deltaText, podium, hz, scoreTicks, tier } from '
 import { postAlbum } from './postcards.js'
 import { stampCount } from '../play/airmail.js'
 import { progress } from '../core/backup.js'
-import { sections } from '../play/atlas.js'
+import { sections, hiddenWays } from '../play/atlas.js'
+import { trailChart } from './trailChart.js'
 import { assetURL } from '../core/assets.js'
 import { AWARDS, CHAIR_COUNT, CLOTHES, SEASONS } from '../core/catalog.js'
 import { IN_LOFT, MISSING } from '../core/collection.js'
@@ -544,7 +545,7 @@ export function routeScreen(profile, id, stage) {
   const w = profile.data.worlds[id]
   const active = local ? stage.checkpoint : w.checkpoint
   const rows = sections(profile, id, local ? stage.level : undefined)
-  const pathHint = rows.find((c) => c.bell)?.bell
+  const secrets = rows.reduce((n, r) => n + r.taken, 0)
   const here = profile.count(id, MISSING)
   const home = profile.count(id, IN_LOFT)
   const description = travel
@@ -555,7 +556,7 @@ export function routeScreen(profile, id, stage) {
   const items = rows
     .map((c) => {
       const current = (local || w.checkpoint) && active === c.index
-      const face = c.accessible ? (c.finished ? 'check' : current ? 'paw' : 'flag') : 'lock'
+      const face = c.accessible ? (c.explored ? 'check' : current ? 'paw' : 'flag') : 'lock'
       const notes = c.accessible
         ? [
             c.chairs ? icon('chair') + c.chairs : '',
@@ -611,7 +612,7 @@ export function routeScreen(profile, id, stage) {
           counter +
           '</i>' +
           (available ? icon('arrow') : ''),
-        'chapter' + (current ? ' here' : '') + (c.finished ? ' cleared' : ''),
+        'chapter' + (current ? ' here' : '') + (c.explored ? ' cleared' : ''),
         available ? '' : 'disabled',
       )
     })
@@ -631,7 +632,7 @@ export function routeScreen(profile, id, stage) {
       '<p>' +
       description +
       '</p>' +
-      (pathHint ? '<span class="bellHint">' + icon('bell') + ' ' + pathHint + '</span>' : '') +
+      row('ways-' + id, 'Тайные тропы · ' + secrets + ' / 6', 'paw', 'post-link find-secret') +
       row(
         'stamp-' + (id * 3 + Math.max(0, rows.find((c) => c.mail && !c.mail.got)?.mail?.n ?? 0)),
         'Марки Маз · ' + stampCount(w) + ' / 3',
@@ -646,6 +647,19 @@ export function routeScreen(profile, id, stage) {
     SEASONS[id].season + ' · ' + SEASONS[id].place,
     'atlas',
   )
+}
+export function waysScreen(profile, id, stage) {
+  const paths = hiddenWays(profile, id, stage?.id === id ? stage.level : undefined)
+  const travel = !!stage && !stage.sprint && !stage.dream && (stage.id === id || stage.id === -1)
+  const start = paths.find((p) => p.flag.accessible && !p.found) ?? paths.find((p) => p.flag.accessible)
+  const focus = travel && start ? 'seek-' + id + '-' + start.key : 'back'
+  const html = trim(
+    'Тайные тропы',
+    trailChart(paths, id, travel),
+    SEASONS[id].season + ' · ' + SEASONS[id].place,
+    'trails',
+  )
+  return { html, focus }
 }
 export function confirmScreen(id) {
   const finale = id === 'all'
@@ -822,7 +836,13 @@ export class Menu {
     this.selected = index
     const el = this.buttons[index]
     el.classList.add('selected')
-    if (audible || this.page === 'atlas' || this.page === 'stamps' || this.page === 'library')
+    if (
+      audible ||
+      this.page === 'atlas' ||
+      this.page === 'stamps' ||
+      this.page === 'library' ||
+      this.page === 'ways'
+    )
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
   go(name, e) {

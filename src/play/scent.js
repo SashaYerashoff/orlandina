@@ -86,13 +86,39 @@ export function location(spot, p) {
   }
 }
 
+// A deliberately selected trail guides the approach one jump at a time.
+// The pointer follows the live pad, including after a fall or a moving deck.
+function nextPrint(stage, trail) {
+  const { p } = stage
+  const on = p.lastGround
+  const { pads, from, flag, icon } = trail
+  const i = pads.indexOf(on)
+  if (i === pads.length - 1) return null
+  let next, text
+  if (on === from || i >= 0) {
+    next = pads[i + 1]
+    text =
+      next === pads.at(-1) ? trail.destination : i < 0 ? (trail.dir > 0 ? 'Направо' : 'Налево') : 'Дальше'
+  } else {
+    next = stage.level.route.includes(on) && on.index < from.index ? stage.level.route[on.index + 1] : from
+    text = next === from ? 'Здесь сверни' : 'К развилке'
+  }
+  return { ...tag(next, text, icon, 1.1), chapter: flag }
+}
 export class Scent {
   reset() {
-    this.spot = null
+    this.spot = this.trail = null
     this.left = 0
   }
+  follow(stage, trail) {
+    this.reset()
+    if (!trail?.flag.accessible || stage.sprint || stage.room) return
+    this.trail = trail
+    this.left = Infinity
+    this.tick(stage, 0)
+  }
   toggle(stage) {
-    if (this.spot) {
+    if (this.spot || this.trail) {
       this.reset()
       return false
     }
@@ -101,6 +127,13 @@ export class Scent {
     return !!this.spot
   }
   tick(stage, dt) {
+    if (this.trail) {
+      if (stage.room || stage.flight || stage.ending || stage.boss?.fighting) return this.reset()
+      const aim = nextPrint(stage, this.trail)
+      if (!aim) return this.reset()
+      if (this.spot?.item !== aim.item) this.spot = aim
+      return
+    }
     const s = this.spot
     if (!s) return
     this.left -= dt

@@ -95,6 +95,42 @@ try {
   assert.equal(await page.locator('.stamp.earned').count(), 4)
   assert.deepEqual(errors, [])
   console.log('Gallery and stamp book OK')
+  // Try the illustrated map itself, then its small-screen button list.
+  await page.evaluate(() => {
+    const g = window.orlandina
+    g.resume()
+    g.pause()
+    g.action('atlas-0')
+  })
+  const select = async (cmd) => {
+    await page.locator('[data-action="' + cmd + '"]').click()
+    await page.waitForFunction(() => !window.orlandina.busy)
+  }
+  await select('ways-0')
+  await snap('chart')
+  await page.locator('label[for="explore-bell"]').click()
+  await page.waitForFunction(() => !window.orlandina.busy && window.orlandina.stage.id === 0)
+  assert.equal(await page.evaluate(() => window.orlandina.hud.tracker.search.spot.item.index), 200)
+  await snap('track')
+  await page.keyboard.press('r')
+  assert.ok(
+    await page.evaluate(() => {
+      const g = window.orlandina
+      g.step(1 / 60)
+      g.draw(1 / 60)
+      if (g.hud.tracker.search.spot) return false
+      g.pause()
+      return true
+    }),
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await select('atlas-0')
+  await select('ways-0')
+  await snap('small-chart')
+  await select('seek-0-mail2')
+  assert.equal(await page.evaluate(() => window.orlandina.hud.tracker.search.trail.key), 'mail2')
+  assert.deepEqual(errors, [])
+  console.log('Map pins, track, cancel and compact map OK')
 } finally {
   await browser.close()
   await quit()

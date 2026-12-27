@@ -310,11 +310,11 @@ export function postAlbum(profile, stage, pick) {
     '</h3>' +
     (found ? '<p>«' + replies[id][n] + '»</p><footer>Твоя Маз</footer>' : '<p>' + note + '</p>') +
     '</article><button class="option primary" data-action="' +
-    (ride ? 'visit-' + id + '-' + flag : 'atlas-' + id) +
+    (ride ? 'seek-' + id + '-mail' + n : 'atlas-' + id) +
     '">' +
     icon(ride ? 'go' : 'path') +
     '<span>' +
-    (ride ? (found ? 'Повторить рейс' : 'К флажку') : 'Показать маршрут') +
+    (ride ? (found ? 'Повторить рейс' : 'По следу к марке') : 'Показать маршрут') +
     '</span></button></div></section>'
   )
 }
