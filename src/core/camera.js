@@ -21,6 +21,8 @@ export class FollowCamera {
     this.floor =
       this.post =
       this.flight =
+      this.ferry =
+      this.boarding =
       this.detour =
       this.portrait =
       this.pirouette =
@@ -357,7 +359,9 @@ export class FollowCamera {
       const step = p.lastGround.walk ?? p.lastGround.lane
       const walk = step?.lane ?? level.walk
       const forkDir = allowed
-        ? (p.lastGround.fork?.dir ?? (!stage.sprint ? p.lastGround.picture?.gateway?.dir : 0) ?? 0)
+        ? level.ferry && !stage.sprint && level.ferry.from === p.lastGround
+          ? clamp((p.x - 0.18) * 1.31, -1, 1)
+          : (p.lastGround.fork?.dir ?? (!stage.sprint ? p.lastGround.picture?.gateway?.dir : 0) ?? 0)
         : 0
       this.post = this.cut ? forkDir : damp(this.post, forkDir, 5.929, dt)
       if (allowed && abs(this.post) > 0.001) {
@@ -389,6 +393,47 @@ export class FollowCamera {
         target.y = mix(target.y, p.y + 0.357, u)
         target.z = mix(target.z, p.z - 3.758, u)
         fov += 3.71 * u
+      }
+      // Move alongside the crocodile so the height of each scarab reads
+      // against the sky. Pull back to show the landing on the right.
+      if (level.ferry && !stage.sprint) {
+        const r = level.ferry
+        const onboard = allowed && p.lastGround === r.f
+        const tracking = onboard && r.active ? smooth((r.f.z - r.end) / 2.561) : 0
+        // At phone widths the player needs to see the first step of both
+        // branches before jumping. A wider static view also works without
+        // animated camera moves. Keep a manual camera's framing untouched.
+        const portrait = smooth((narrow - 0.514) / 0.708)
+        if (portrait > 0 && this.returnTime <= 0 && abs(a) < 0.29 && this.zoom === 0) {
+          const choose = smooth(1 - abs(p.z - r.from.z) / 7.47) * smooth((6.01 - abs(p.x - r.from.x)) / 2.951)
+          const exit = r.arrived ? smooth(1 - abs(p.z - r.end) / 5.8) * smooth((r.to.x - p.x) / 2.64) : 0
+          const extra = portrait * (choose + exit) * (1 - tracking)
+          at.y += 1.36 * extra
+          at.z += 1.34 * extra
+          fov += 5.76 * extra
+          const pull = exit ? 1 : clamp((p.x - r.from.x) * 1.12, -1, 1)
+          target.x += (motion ? 0.864 : 2.178) * extra * pull
+        }
+        this.ferry = this.cut ? tracking : damp(this.ferry, tracking, 4.677, dt)
+        this.boarding = this.cut ? +onboard : damp(this.boarding, +onboard, 5.174, dt)
+        if (allowed && this.boarding > 0.001) {
+          const u = this.boarding
+          at.x -= 1.126 * u
+          at.y += 0.938 * u
+          at.z += 0.933 * u
+          target.x += 1.034 * u
+          target.z += 0.784 * u
+        }
+        if (allowed && this.ferry > 0.001) {
+          const u = this.ferry
+          at.x = mix(at.x, p.x + 5.88 - 3.513 * narrow, u)
+          at.y = mix(at.y, floor + 3.269 + 1.37 * narrow, u)
+          at.z = mix(at.z, p.z + 2.656 + 4.08 * narrow, u)
+          target.x = mix(target.x, p.x - 0.218, u)
+          target.y = mix(target.y, floor + 1.365 + 0.134 * raised, u)
+          target.z = mix(target.z, p.z - 1.771, u)
+          fov += 4.824 * u
+        }
       }
       if (stage.id === 0) {
         const riding = allowed && p.clean?.seated ? 1 : 0

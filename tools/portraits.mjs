@@ -60,7 +60,17 @@ try {
       { alert: 1, look: -0.377, t: 1.88, call: 1, blink: 0.98, hiss: 0.58, pitch: 0.27 },
     ],
   }
-  for (const outfit of ['sweater', 'hat', 'festive', 'blanket', 'towel', 'panama', 'cosmic', 'sailor']) {
+  for (const outfit of [
+    'sweater',
+    'hat',
+    'festive',
+    'blanket',
+    'towel',
+    'panama',
+    'cosmic',
+    'sailor',
+    'sun',
+  ]) {
     views[outfit] = [[58, 6.17, 1.121, 0.167, 0.07], { outfit, t: 1.04, look: -0.56 }]
     views[outfit + 'Run'] = [
       [101, 5.51, 1.043, 0.18, 0.146],

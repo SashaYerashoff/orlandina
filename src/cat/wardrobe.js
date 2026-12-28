@@ -1,3 +1,4 @@
+import { faience } from './faience.js'
 import { assetURL } from '../core/assets.js'
 import * as T from 'three'
 import { color, group, mesh, patch, standard, sweep, table, vec } from '../art/shape.js'
@@ -443,6 +444,7 @@ export class Wardrobe {
   make(id) {
     const cat = this.cat
     const set = []
+    if (id === 'sun') set.push(...faience(cat))
     if (id === 'hat') set.push(beanie(cat.head))
     if (id === 'sailor') set.push(sailorCap(cat.head))
     if (id === 'panama') set.push(bucketHat(cat.head))

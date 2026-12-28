@@ -71,9 +71,28 @@ export class Collector extends Pilot {
     const f = p.lastGround
     if (this.current !== f.index) this.arrive(f)
     if (f === level.last) return this.fight()
+    const r = level.ferry
+    const boat = r && !this.run.sprint && !this.run.profile.data.clothes.includes('sun') && f === r.from
+    if (r?.active) {
+      const gem = r.gems.find((g) => !g.state)
+      if (!gem) return {}
+      const gap = p.z - gem.z
+      return {
+        jump: p.floor ? gap < (gem.high ? 3.88 : 2.14) : gem.high && p.remaining === 1 && p.vy <= 0.21,
+      }
+    }
+    if (f === r?.f && !r.arrived && p.floor) return { use: true }
     const cut = this.branch
     const detour = cut && this.targets(cut).length
-    const next = side(f) ? level.route[f.branchOf] : detour ? cut : level.route[f.index + 1]
+    const next = boat
+      ? r.f
+      : f === r?.f
+        ? r.to
+        : side(f)
+          ? level.route[f.branchOf]
+          : detour
+            ? cut
+            : level.route[f.index + 1]
     if (!next) return {}
     const temp = time - this.start
     let i = {}

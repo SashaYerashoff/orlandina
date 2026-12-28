@@ -1,4 +1,5 @@
 import { frameDoor } from './inlay.js'
+import { nileTrail, ferryMotion } from './sobek.js'
 import { makeLanes, flightMotion, resetMail } from './airmail.js'
 import { districts, distribute, drift, river } from './districts.js'
 import { bellWalk, moveWalk } from './bells.js'
@@ -257,7 +258,8 @@ export function makeCourse(id) {
       mark(f, 'amphora', w * 0.5 - 0.58, -0.693, { size: 1.119, side: 1 })
     }
     if (has('box')) mark(f, 'box', w / 2 - 0.94, id === 1 && index === 0 ? 2.978 : d * 0.23)
-    if (has('fire') || (has('shade') && !has('boss')))
+    if (id === 1 && f.leg === 8) mark(f, 'shade', w / 2 - 0.859, 1.314)
+    else if (has('fire') || (has('shade') && !has('boss')))
       mark(f, has('fire') ? 'fire' : 'shade', -(w / 2 - 0.84), -d * 0.24)
     if (has('mirror') || has('hieroglyph')) {
       f.locked = true
@@ -405,12 +407,15 @@ export function makeCourse(id) {
   const last = route.at(-1)
   const lanes = makeLanes(id, junction, route, surfaces, items, platform, mark)
   for (const lane of lanes) resetMail(lane)
+  const ferry = id === 1 ? nileTrail(route, junction, items, platform) : null
+  if (ferry) surfaces.push(ferry.f)
   const door = frameDoor(id, route, surfaces, platform)
   const walk = bellWalk(id, route, surfaces, platform, mark)
   return {
     walk,
     junction,
     lanes,
+    ferry,
     water: river(id, route, junction),
     door,
     yard:
@@ -446,6 +451,7 @@ export function animatePlatforms(level, time, dt, player) {
       z0 = f.z
     const t = time + f.index * 1.73
     if (f.lane) flightMotion(f, time)
+    if (f.ferry) ferryMotion(f, time)
     if (f.leg) drift(f, time, player, dt)
     if (f.walk) moveWalk(f, player, time, dt)
     if (f.line) settleLine(f, dt)

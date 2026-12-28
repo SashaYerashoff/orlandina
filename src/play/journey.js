@@ -1,3 +1,4 @@
+import { moor, rideInput, riverStep, nileFall } from './sobek.js'
 import { harbour, sail, overboard } from './flotilla.js'
 import { approachFrame, stepRoom, leaveRoom } from './inlay.js'
 import { postOffice, airInput, resetMail, stamped } from './airmail.js'
@@ -156,7 +157,9 @@ export class Journey {
       const side = f.fork.dir > 0 ? 'справа' : 'слева'
       this.hint(
         'post' + f.index,
-        'Почта Маз ' + side + '. Прыгай по конвертам, а в полёте рули влево и вправо.',
+        f === this.level.ferry?.from && !this.w.opened.includes('sobek')
+          ? 'Справа почта Маз. Слева крокодил Себек предлагает прокатиться на спине!'
+          : 'Почта Маз ' + side + '. Прыгай по конвертам, а в полёте рули влево и вправо.',
         60,
       )
     }
@@ -258,6 +261,7 @@ export class Journey {
     const f = level.route[this.checkpoint]
     this.flight = null
     for (const lane of level.lanes) resetMail(lane)
+    if (level.ferry) moor(level.ferry)
     this.emit('reset', p)
     for (const box of level.boxes) putBack(box)
     spawn(p, f)
@@ -343,7 +347,8 @@ export class Journey {
       if (e.dead) continue
       e.cool = max(0, e.cool - dt)
       if (abs(p.z - e.z) > 7) continue
-      if (enemyTips[e.kind]) this.hint(e.kind, enemyTips[e.kind], 65)
+      if (enemyTips[e.kind] && !this.level.ferry?.active && !this.flight)
+        this.hint(e.kind, enemyTips[e.kind], 65)
       const d = planar(e, p)
       if (d > 2.25 || abs(e.y - p.y) > (bird ? 1.33 : 1.27) || p.hidden) continue
       const contact = e.kind === 'reindeer' && antlers(e, p)
@@ -367,6 +372,8 @@ export class Journey {
     const { p, level } = this
     let warm =
       !!p.floor?.lane ||
+      !!p.floor?.ferry ||
+      !!level.ferry?.active ||
       this.boss.fighting ||
       (this.boss.dead && p.floor === level.last) ||
       p.floor?.kind === 'sauna' ||
@@ -534,7 +541,13 @@ export class Journey {
     const winter = this.id === 3
     const outfit = this.profile.data.outfit
     const safe = winter ? warm || !!p.hidden : shade
-    const insulation = winter ? (CLOTHES[outfit]?.[1] ?? 1) : outfit === 'panama' ? 0.45 : 1
+    const insulation = winter
+      ? (CLOTHES[outfit]?.[1] ?? 1)
+      : outfit === 'sun'
+        ? 0.27
+        : outfit === 'panama'
+          ? 0.45
+          : 1
     const previous = this.heat
     this.heat = saturate(this.heat + dt * (safe ? 1.07 : -(winter ? 0.071 : 0.057) * insulation))
     this.sheltered = safe
@@ -561,6 +574,7 @@ export class Journey {
       }
     }
     this.handledBox = !!p.hidden
+    if (level.ferry?.active) i = rideInput(this, dt, i)
     i = airInput(this, dt, i)
     animatePlatforms(level, this.time, dt, p)
     if (level.school) current(level.school, this.time, dt, p)
@@ -570,6 +584,7 @@ export class Journey {
     if (p.wading && p.floor) flounder(p, i, 0)
     if (level.pools && !p.wading) for (const pool of level.pools) if (springBack(this, pool)) break
     if (this.flock && !this.sprint && overboard(this)) return
+    if (level.ferry && !this.sprint && nileFall(this)) return
     if (this.id === 3 && missedIce(this, dt)) return
     if (p.y < max(this.id === 2 ? -0.918 : -4.3, p.lastGround.origin.y - 5.01)) {
       if (this.id === 2) {
@@ -584,6 +599,7 @@ export class Journey {
     if (this.id === 2) dig(this)
     this.marks(dt, i)
     if (this.flock && !this.sprint) sail(this, i, dt)
+    if (level.ferry && !this.sprint) riverStep(this, i, dt)
     if (approachFrame(this, i)) return
     this.enemies(dt, i)
     if (this.sprint) this.sprint.update(this)

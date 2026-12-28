@@ -1,6 +1,7 @@
 import { phrase } from '../core/dreams.js'
 import { pageHint } from '../play/library.js'
 import { clockText, deltaText, hz } from '../core/records.js'
+import { cueFor } from '../play/sobek.js'
 import { ringTolerance, steeringLimit } from '../play/airmail.js'
 import { AWARDS, CLOTHES, CHAIR_COUNT, SEASONS } from '../core/catalog.js'
 import { IN_LOFT } from '../core/collection.js'
@@ -228,6 +229,7 @@ export class Hud {
       case 'inlayStar':
         this.say('Звезда у тебя. Донеси её до витража у выхода!', 3.74)
         break
+      case 'sunRide':
       case 'paperFlight':
         this.tt = 0
         this.runway.hidden = false
@@ -310,6 +312,10 @@ export class Hud {
     }
   }
   sense(stage) {
+    if (stage.level?.ferry?.active) {
+      this.say('Прыгай {jump}, когда шкала позеленеет. За последним скарабеем прыгни дважды!', 3.16)
+      return true
+    }
     if (stage.dream) {
       this.say(pageHint, 4.87)
       return true
@@ -347,7 +353,18 @@ export class Hud {
     this.hold = Math.max(0, this.hold - dt)
     if (!this.talk.hidden && home && stage.talking === 0) this.tt = 0
     const airborne = stage.flight
-    this.runway.hidden = !airborne
+    const ride = stage.level.ferry?.active ? stage.level.ferry : null
+    this.runway.hidden = !airborne && !ride
+    if (ride) {
+      const cue = cueFor(ride, p)
+      const meter = this.runway.children[1]
+      meter.firstChild.hidden = false
+      meter.firstChild.style.left = '0%'
+      meter.firstChild.style.width = meter.lastChild.style.left = cue.progress * 100 + '%'
+      this.runway.classList.toggle('aimed', cue.ready)
+      assign(this.runway.firstChild, cue.text)
+      assign(this.runway.lastChild, ride.score + ' / 3')
+    }
     if (airborne) {
       const ring = airborne.rings.find((r) => !r.state)
       const score = airborne.rings.filter((r) => r.state > 0).length
@@ -426,7 +443,11 @@ export class Hud {
           ? stage.sprint.running
             ? ''
             : 'Экспресс · Сделай шаг, чтобы запустить таймер'
-          : this.guide.suggestion(stage, dt, this.tt > 0 || !!this.tracker.search.spot || !!airborne)
+          : this.guide.suggestion(
+              stage,
+              dt,
+              this.tt > 0 || !!this.tracker.search.spot || !!airborne || !!ride,
+            )
     if (this.tt === 0) {
       this.talk.hidden = true
       this.tip.hidden = !note

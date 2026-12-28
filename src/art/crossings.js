@@ -351,7 +351,7 @@ export function crossing(b, f, upper, id, render, quality) {
       for (const s of ends) {
         const edge = s * (f.w / 2 - 0.058)
         const z = s > 0 ? -f.d * 0.36 : f.d * 0.22
-        if ((s < 0 && f.tags.includes('save')) || s === f.fork?.dir) continue
+        if ((s < 0 && (f.tags.includes('save') || f.leg === 8)) || s === f.fork?.dir) continue
         amphora(upper, edge, 0, z, 1.018, rng(), s < 0 ? pine : indigo)
         blossoms(upper, edge, 0.024, z + 0.607, 0.852, 294 + f.index)
       }

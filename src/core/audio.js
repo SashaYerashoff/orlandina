@@ -715,6 +715,17 @@ export class Sound {
         this.knock(581, 0.71, 0.18, 0.074, 1.05)
         this.rub(4701, 1217, 0.292, 0.11, 0.117)
         break
+      case 'sunRide':
+        this.rub(851, 241, 0.317, 0.169)
+        this.knock(213, 0.298, 0.18, 0.217, 0.447)
+        break
+      case 'sunCue':
+        this.knock(379, 0.118, 0.134, 0, 1.321)
+        break
+      case 'sunGem':
+        this.rub(2118, 3178, 0.132, 0.125)
+        this.knock(1173, 0.429, 0.165, 0.06, 1.018)
+        break
       case 'paperFlight':
         this.rub(3321, 596, 0.711, 0.191)
         this.rub(823, 1881, 0.249, 0.163, 0.068)

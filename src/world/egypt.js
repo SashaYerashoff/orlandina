@@ -252,7 +252,8 @@ function pyramid(b, x, y, z, s, a) {
   b.put(base, 0xffc777, x, y + s * 0.684, z, s, s, s, a, 'stone', false)
   b.put(base, 0xf7b631, x, y + s * 1.276, z, s * 0.149, s * 0.149, s * 0.149, a, 'foil', false)
 }
-export function desert(b, index, z, quality) {
+export function desert(b, index, z, quality, level) {
+  const bank = level?.water && z < level.water.near + 4.2 && z > level.water.far - 7.6
   const rng = randomSeed(index * 813)
   const tomb = z < -52 && z > -97
   const high = quality !== 'low'
@@ -260,7 +261,11 @@ export function desert(b, index, z, quality) {
   b.put('slab', 0xe8a95a, 0, -5.911, 0, 73, 0.122, 10.168, 0, baltic('dune'), false)
   for (const dir of [-1, 1]) {
     const colonnade = dir < 0 && z < -99 && z > -140
-    const at = dir * ((colonnade ? 16.74 : Math.abs(z + 125) < 10 && dir === 1 ? 13.92 : 9.99) + rng() * 4.32)
+    const at =
+      dir *
+      ((colonnade ? 16.74 : Math.abs(z + 125) < 10 && dir === 1 ? 13.92 : 9.99) +
+        rng() * 4.32 +
+        (bank ? (dir < 0 ? 4.877 : 1.04) : 0))
     if (tomb) {
       const gallery = dir < 0 && Math.abs(z + 81.5) < 16
       const hall = b.at((gallery ? 14.841 : 11.376) * dir, -4.028, 0, (-dir * PI) / 2)
@@ -433,8 +438,9 @@ export function nileMarker(parent, m, stage) {
     case 'shade': {
       if (m.f.kind !== 'tomb' && m.f.index !== 10) {
         const b = new Craft(node)
-        const out = m.f.gate ? -1.273 : m.f.index === 14 ? 0.72 : -0.713
-        palm(b, out, 0, m.f.gate ? 0.97 : -0.641, 1.171, m.f.index * 231)
+        const out = m.f.leg === 8 ? 0.698 : m.f.gate ? -1.273 : m.f.index === 14 ? 0.72 : -0.713
+        const palmZ = m.f.leg === 8 ? 1.029 : m.f.gate ? 0.97 : -0.641
+        palm(b, out, 0, palmZ, m.f.leg === 8 ? 0.953 : 1.171, m.f.index * 231)
         herb(b, out, 0.021, 0.131, 1.146)
         blossoms(b, out + 0.13, 0.023, -0.37, 1.146, m.f.index + 36)
         if (m.f.gate) platformBase(b, out, 0.306, 1.396, 2.731)

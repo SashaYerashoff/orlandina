@@ -407,13 +407,22 @@ export function bookScreen(profile, page, controls, stage, stampId) {
         const isOn = id === p.outfit
         const available = !id || p.clothes.includes(id)
         const name = CLOTHES[id]?.[0] ?? 'Без одежды'
-        const found = id === 'sailor' ? 'Утята на канале в Риге' : id === 'panama' ? 'Египет' : 'Лапландия'
+        const found =
+          id === 'sun'
+            ? 'Скарабеи на Ниле'
+            : id === 'sailor'
+              ? 'Утята на канале в Риге'
+              : id === 'panama'
+                ? 'Египет'
+                : 'Лапландия'
         const detail =
-          id === 'panama'
-            ? 'Защищает от солнца'
-            : id
-              ? 'Теплее на ' + Math.round((1 - CLOTHES[id][1]) * 100) + '%'
-              : 'Родная кожа'
+          id === 'sun'
+            ? 'Защищает от жары на 73%'
+            : id === 'panama'
+              ? 'Защищает от солнца'
+              : id
+                ? 'Теплее на ' + Math.round((1 - CLOTHES[id][1]) * 100) + '%'
+                : 'Родная кожа'
         return act(
           'wear-' + (id || 'none'),
           icon(available ? (id ? 'coat' : 'paw') : 'lock') +
@@ -584,6 +593,7 @@ export function routeScreen(profile, id, stage) {
           '<span><b>' +
           c.name +
           (c.ducks != null ? ' · Утята ' + c.ducks + '/3' : '') +
+          (c.sobek != null ? (c.sobek ? ' · Себек ✓' : ' · Себек слева') : '') +
           '</b>' +
           (c.clue ? '<small>' + c.clue + '</small>' : '') +
           (c.window

@@ -50,6 +50,20 @@ export function sniff(stage) {
   if (stage.flock && !stage.sprint && !stage.flight && p.lastGround?.leg >= 7 && p.lastGround.leg <= 14) {
     for (const d of stage.flock.ducks) if (abs(p.z - d.z) < 16) consider(d)
   }
+  const r = level.ferry
+  if (
+    r &&
+    !stage.sprint &&
+    !stage.flight &&
+    !r.active &&
+    (p.lastGround === r.f || (!r.arrived && p.lastGround?.leg >= 7 && p.lastGround.leg <= 9)) &&
+    !stage.w.opened.includes('sobek') &&
+    abs(p.z - r.f.z) < 13.4 &&
+    distance(p, r.f) < nearest
+  ) {
+    const chapter = sections(profile, id, level).findLast((c) => c.index <= r.from.index)
+    return { ...tag(r.f, 'Заплыв с Себеком', 'paw', 1.224), chapter }
+  }
   if (!target) {
     if (!stage.w.boss) return tag(level.last, 'Золотая деталь', 'star', 1.567)
     return null
@@ -133,6 +147,7 @@ export class Scent {
     return !!this.spot
   }
   tick(stage, dt) {
+    if (stage.level?.ferry?.active && this.spot) return this.reset()
     if (this.trail) {
       if (stage.room || stage.flight || stage.ending || stage.boss?.fighting) return this.reset()
       const aim = nextPrint(stage, this.trail)

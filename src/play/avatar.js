@@ -308,6 +308,10 @@ export function movePlayer(p, level, i, dt, emit = () => {}) {
     // reference frame. Only the player's own input can move her off it.
     p.z += p.lastGround.dz
   }
+  if (!oldFloor && p.lastGround?.ferry?.active) {
+    p.x += p.lastGround.dx
+    p.z += p.lastGround.dz
+  }
   if (oldFloor) {
     p.bankX = gradeX(oldFloor)
     p.bankZ = gradeZ(oldFloor, p.z)

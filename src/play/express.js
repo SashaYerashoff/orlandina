@@ -19,6 +19,7 @@ export function express(id, profile, emit = () => {}, withEcho = true) {
   local.recount()
   const run = new Journey(id, local, emit, true)
   run.level.door.f.disabled = true
+  if (run.level.ferry) run.level.ferry.f.disabled = true
   for (const m of run.level.markers) {
     if (m.type === 'mirror' || m.type === 'riddle') {
       m.solved = true

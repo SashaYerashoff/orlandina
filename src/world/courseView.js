@@ -1,3 +1,4 @@
+import { sebek, sunTrail } from '../art/sobek.js'
 import { flotilla, windPose } from '../art/duck.js'
 import { InnerHall } from './behind.js'
 import { sideFrame } from '../art/rose.js'
@@ -59,6 +60,7 @@ export class CourseView {
     this.shadows = []
     this.props = []
     if (stage.flock && !stage.sprint) this.props.push(flotilla(scene, stage))
+    if (level.ferry && !stage.sprint) this.props.push(sunTrail(scene, level.ferry))
     if (stage.sprint) this.props.push(pace(scene, stage))
     this.enemies = []
     this.shade = actorShade(scene, cat)
@@ -66,18 +68,21 @@ export class CourseView {
     this.surfaceArt = [roofCourse, desertCourse, gardenCourse, arcticCourse][site.id]
     this.district = [rigaStreet, desert, foothills, forest][site.id]
     for (const f of level.surfaces) {
+      if (f.ferry && stage.sprint) continue
       const b = new Craft(scene, f.x, f.y, f.z)
       const upper = new Craft(b.node)
       if (f.fork) windSign(upper, f)
-      const shift = f.gateway
-        ? sideFrame(b, f, stage)
-        : f.lane
-          ? mailDeck(b, f)
-          : f.walk
-            ? bellDeck(b, f, upper)
-            : f.leg
-              ? crossing(b, f, upper, site.id, this.surfaceArt, quality)
-              : this.surfaceArt(b, f, quality, upper)
+      const shift = f.ferry
+        ? sebek(b, f)
+        : f.gateway
+          ? sideFrame(b, f, stage)
+          : f.lane
+            ? mailDeck(b, f)
+            : f.walk
+              ? bellDeck(b, f, upper)
+              : f.leg
+                ? crossing(b, f, upper, site.id, this.surfaceArt, quality)
+                : this.surfaceArt(b, f, quality, upper)
       const node = b.bake()
       const scenery = upper.bake()
       const open =

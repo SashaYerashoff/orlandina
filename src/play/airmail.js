@@ -132,6 +132,19 @@ export function flightMotion(f, time) {
   }
 }
 
+export function recoverFare(stage, items) {
+  const haul = []
+  for (const it of items)
+    if (!it.collected) {
+      it.collected = true
+      it.anim = 0
+      haul.push(...it.ids)
+    }
+  const count = stage.profile.collect(stage.id, haul)
+  if (count) stage.emit('recover', { count })
+  return count
+}
+
 function deliver(stage, lane) {
   const { id, n } = lane
   const score = lane.rings.filter((r) => r.state > 0).length
@@ -148,15 +161,7 @@ function deliver(stage, lane) {
   }
   const first = !stamped(stage.w, n)
   if (first) stage.w.opened.push('mail-' + n)
-  const haul = []
-  for (const it of lane.fares)
-    if (!it.collected) {
-      it.collected = true
-      it.anim = 0
-      haul.push(...it.ids)
-    }
-  const count = stage.profile.collect(id, haul)
-  if (count) stage.emit('recover', { count })
+  const count = recoverFare(stage, lane.fares)
   if (first) {
     stage.emit('postage', { index: id * 3 + n, name: lane.name, total: totalStamps(stage.profile) })
     stage.emit('aside', replies[id][n])

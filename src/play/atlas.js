@@ -1,3 +1,4 @@
+import { caughtSun } from './sobek.js'
 import { ducklings } from './flotilla.js'
 import { glassFound, starFound } from './inlay.js'
 import { districtNames } from './districts.js'
@@ -132,6 +133,10 @@ export function sections(profile, id, level = makeCourse(id)) {
   if (id === 0) {
     const canal = get(level.junction + 9)
     if (canal.accessible) canal.ducks = ducklings(world).length
+  }
+  if (level.ferry) {
+    const nile = get(level.ferry.from.index)
+    if (nile.accessible) nile.sobek = caughtSun(world)
   }
   const glass = get(level.door.from.index)
   if (glass.accessible)

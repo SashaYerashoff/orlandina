@@ -66,15 +66,17 @@ export function waterway(scene, level, flock) {
   if (level.id > 1) return null
   const summer = level.id === 1
   const { near, far, y, halfWidth } = level.water
+  const nile = level.ferry && !level.ferry.f.disabled ? level.ferry : null
   const boats = level.route.filter((f) => f.kind === 'boat')
   const curve = new T.ShaderMaterial({
     fog: true,
-    defines: flock ? { FLEET: 1 } : {},
+    defines: flock ? { FLEET: 1 } : nile ? { SEBEK: 1 } : {},
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.fog),
       t: { value: 0 },
       deep: { value: color(summer ? 0x156784 : 0x145973) },
       shoal: { value: color(summer ? 0x58d4bd : 0x41bdb9) },
+      skiff: { value: new T.Vector3() },
       hull: { value: boats.map(() => new T.Vector3()) },
       fleet: { value: flock ? [new T.Vector3(), ...flock.ducks.map(() => new T.Vector3())] : [] },
     },
@@ -93,6 +95,9 @@ export function waterway(scene, level, flock) {
       uniform vec3 deep,shoal;
       uniform float t;
       uniform vec3 hull[3];
+      #ifdef SEBEK
+      uniform vec3 skiff;
+      #endif
       #ifdef FLEET
         uniform vec3 fleet[4];
       #endif
@@ -120,6 +125,19 @@ export function waterway(scene, level, flock) {
             foam+=smoothstep(.41,.89,sin(r*16.36-6.57*t+.36*c))*(1.-smoothstep(.35,1.55,r));
             shadow+=1.-smoothstep(.19,.879,r);
           }
+        }
+        #endif
+        #ifdef SEBEK
+        // Displacement around the swimmer. Only the V wake varies with speed.
+        vec2 q=p-skiff.xy;
+        if(abs(q.x)<4.4 && q.y>-4.7 && q.y<7.7) {
+          float d=length(vec2(q.x*.681,(q.y+.166)*.315));
+          float r=length(vec2(q.x, max(0.,abs(q.y)-1.546)));
+          shadow+=1.-smoothstep(.461,1.87,r);
+          foam+=(1.-smoothstep(.8,1.357,d))*smoothstep(.593,.918,sin(d*27.3-t*4.86+.372*c));
+          float wake=abs(q.x)-.927-.228*(q.y+1.91);
+          foam+=skiff.z*smoothstep(-3.,-1.6,q.y)*(1.-smoothstep(.097,.79,abs(wake+.14*b)))*
+            (1.-smoothstep(2.4,7.53,q.y))*(.196+.82*smoothstep(-.4,.74,sin(q.y*13.47-14.82*t+a)));
         }
         #endif
         vec3 col=mix(deep,shoal,.494+.244*wave+.19*sin(p.y*.514+a*.2));
@@ -177,6 +195,7 @@ export function waterway(scene, level, flock) {
     if (!whole.visible) return
     curve.uniforms.t.value = t
     boats.forEach((f, i) => curve.uniforms.hull.value[i].set(f.x, f.z, f.w))
+    if (nile) curve.uniforms.skiff.value.set(nile.f.x, nile.f.z, nile.v)
     if (flock) {
       const water = curve.uniforms.fleet.value
       water[0].set(flock.x, flock.z, 1.064)
