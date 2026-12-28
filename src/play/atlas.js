@@ -1,3 +1,4 @@
+import { ducklings } from './flotilla.js'
 import { glassFound, starFound } from './inlay.js'
 import { districtNames } from './districts.js'
 import { stamped } from './airmail.js'
@@ -128,6 +129,10 @@ export function sections(profile, id, level = makeCourse(id)) {
       c.clue ||= clue.clothing
     }
   }
+  if (id === 0) {
+    const canal = get(level.junction + 9)
+    if (canal.accessible) canal.ducks = ducklings(world).length
+  }
   const glass = get(level.door.from.index)
   if (glass.accessible)
     glass.window = {
@@ -157,7 +162,9 @@ export function sections(profile, id, level = makeCourse(id)) {
       c.clue = c.home
         ? 'Остались детали на полу в мансарде.'
         : c.explored
-          ? 'Здесь всё собрано.'
+          ? c.ducks < 3
+            ? 'Ищи утят на лодках.'
+            : 'Здесь всё собрано.'
           : 'Детали собраны. Остались секреты.'
   }
   return chapters

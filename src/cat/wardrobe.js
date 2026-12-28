@@ -15,13 +15,14 @@ const flax = 0xffd683,
   ice = 0x79ddef,
   copper = 0xcd7f37
 const hues = {
+  sailor: [0x142752, 0xfff9e3, 0xdf1829],
   sweater: [0x03638c, 0x45c0ce, cream],
   festive: [0xb8092a, 0xe83939, 0xffe6c6],
   blanket: [0xb1123a, 0x135559, 0xe9a52d],
   towel: [0xf6d589, 0x02808b, 0xffeed9],
   cosmic: [0x14182b, 0x313d5b, 0x48d4e4],
 }
-const mode = { sweater: 0, festive: 1, blanket: 2, towel: 3, cosmic: 4 }
+const mode = { sweater: 0, festive: 1, blanket: 2, towel: 3, cosmic: 4, sailor: 5 }
 let loading
 export function outfitData() {
   return (loading ??= Promise.all(
@@ -110,6 +111,26 @@ function knit(id) {
           yarn=mix(yarn,mainYarn*.173,top*cross);
           yarn=mix(yarn,trimYarn,max(repeatStripe(uv.x-.236,.019),repeatStripe(uv.y-.236,.014)));
           yarn=mix(yarn,trimYarn,max(repeatStripe(uv.x+.371,.014),repeatStripe(uv.y+.371,.024))*.64);
+        #elif SUIT == 5
+          // Breton stripes, red collar and a stitched anchor over the shoulders.
+          float stripe=repeatStripe(p.z*5.96,.28);
+          float seam=smoothstep(.85,.892,p.y);
+          float chest=1.-smoothstep(-.769,-.747,p.z);
+          float scarf=1.-column(1.026+abs(p.x)*1.082-p.y,0.);
+          yarn=mix(mainYarn,patternYarn,max(mix(1.,stripe,seam),chest));
+          yarn=mix(yarn,trimYarn,scarf*(1.-smoothstep(-.71,-.673,p.z)));
+          if(p.y>1.17){
+            vec2 patchUV=vec2(p.x*1.14,p.z+.144);
+            float r=length(patchUV);
+            yarn=mix(yarn,trimYarn,1.-column(r,.169));
+            yarn=mix(yarn,vec3(1.,.616,.128),1.-column(abs(r-.149),.011));
+            float shank=max(abs(patchUV.x)-.013,abs(patchUV.y-.013)-.088);
+            float crossbar=max(abs(patchUV.x)-.074,abs(patchUV.y+.025)-.012);
+            float arc=max(abs(length(patchUV-vec2(0.,-.014))-.104)-.014,.028-patchUV.y);
+            float eye=abs(length(patchUV+vec2(0.,.079))-.027)-.012;
+            float anchor=min(min(eye,shank),min(arc,crossbar));
+            yarn=mix(yarn,patternYarn,1.-smoothstep(-.007,.007,anchor));
+          }
         #elif SUIT == 3
           yarn=mix(trimYarn,mainYarn,repeatStripe(p.z*6.79,.366));
           yarn=mix(yarn,patternYarn,max(repeatStripe(p.z*2.186-.19,.077),repeatStripe(p.z*2.186-.061,.028)));
@@ -129,7 +150,12 @@ function knit(id) {
            float cable=sin((p.x+p.z*1.18+p.y)*204.);
            float hemDetail=1.-smoothstep(.26,2.1,fwidth(cable));
            vec3 ribbing=mainYarn*(.84+.172*cable*hemDetail);
-           yarn=rim>.057&&rim<.069?trimYarn:ribbing;
+           #if SUIT == 5
+             if(p.z<-.31 && p.y>1.27) ribbing=trimYarn*(.84+.172*cable*hemDetail);
+             yarn=rim>.043&&rim<.059?patternYarn:ribbing;
+           #else
+             yarn=rim>.057&&rim<.069?trimYarn:ribbing;
+           #endif
         }else yarn*=1.+light*smoothWeave;
         diffuseColor.rgb*=yarn;
      `,
@@ -276,6 +302,45 @@ function bucketHat(parent) {
   b.bake()
   return { root }
 }
+function sailorCap(parent) {
+  const root = group(parent, 0.019, 0.287, -0.026)
+  root.rotation.set(-0.088, -0.079, -0.131)
+  const b = new Craft(root)
+  const crown = asset('sailor-crown', () =>
+    turned(
+      [
+        [0.179, 0.042],
+        [0.243, 0.046],
+        [0.282, 0.097],
+        [0.306, 0.143],
+        [0.317, 0.183],
+        [0.311, 0.205],
+        [0.286, 0.223],
+        [0.151, 0.247],
+        [0.002, 0.252],
+      ],
+      36,
+    ),
+  )
+  b.put(crown, 0xfffcf1, 0, 0, 0, 0.933, 1, 1.121, 0, 'velvet')
+  b.put('coin', navy, 0, 0.046, 0, 0.497, 0.104, 0.579, 0, 'velvet')
+  b.ball(0x10224b, 0, 0.012, -0.203, 0.538, 0.065, 0.431, [0.123, 0, 0], 'glaze')
+  b.put('ring', flax, 0, 0.072, 0, 0.533, 0.623, 0.323, [PI / 2, 0, 0], 'foil')
+  b.put('ring', cardinal, 0, 0.098, 0, 0.541, 0.648, 0.311, [PI / 2, 0, 0], 'velvet')
+  const badge = b.at(0, 0.122, -0.327).tilt(-0.394)
+  badge.put('coin', flax, 0, 0, 0, 0.159, 0.023, 0.159, [PI / 2, 0, 0], 'foil')
+  badge.put('coin', navy, 0, 0, -0.013, 0.129, 0.027, 0.129, [PI / 2, 0, 0])
+  badge.box(flax, 0, 0, -0.034, 0.015, 0.087, 0.015)
+  badge.box(flax, 0, 0.011, -0.034, 0.066, 0.012, 0.015)
+  for (const s of [-1, 1]) {
+    badge.post(flax, [0, -0.039, -0.034], [s * 0.039, -0.016, -0.034], 0.013)
+    b.ball(flax, s * 0.209, 0.053, -0.173, 0.042, 0.042, 0.049, 0, 'foil')
+  }
+  b.ball(navy, 0, 0.254, 0, 0.082, 0.038, 0.082)
+  b.bake()
+  return { root }
+}
+
 function captain(parent) {
   const root = group(parent)
   const b = new Craft(root)
@@ -379,6 +444,7 @@ export class Wardrobe {
     const cat = this.cat
     const set = []
     if (id === 'hat') set.push(beanie(cat.head))
+    if (id === 'sailor') set.push(sailorCap(cat.head))
     if (id === 'panama') set.push(bucketHat(cat.head))
     if (hues[id]) {
       const full = id === 'blanket' || id === 'towel'

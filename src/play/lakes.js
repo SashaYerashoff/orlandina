@@ -88,11 +88,15 @@ export function missedIce(stage, dt) {
   if (p.floor || p.hang || stage.ending || p.vy > 0) return false
   const lake = lakeAt(p.z)
   if (!lake || p.y > lake.y + 0.023 || Math.abs(p.x) > 28) return false
-  stage.emit('splash', { ...p, y: lake.y })
-  const arc = { time: 0, duration: 0.446, x: p.x, z: p.z, y: lake.y, vx: p.vx, vz: p.vz }
+  return plunge(stage, lake.y)
+}
+export function plunge(stage, y) {
+  const { p } = stage
+  stage.emit('splash', { ...p, y })
+  const arc = { time: 0, duration: 0.446, x: p.x, z: p.z, y, vx: p.vx, vz: p.vz }
   Object.assign(p, {
     plunge: arc,
-    y: lake.y,
+    y,
     vx: 0,
     vz: 0,
     vy: 0,

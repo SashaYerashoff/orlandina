@@ -80,8 +80,12 @@ export class Collector extends Pilot {
     const hit = level.foes.some((e) => !e.dead && planar(e, p) < 2.78)
     const box = this.goals.some((it) => it.kind === 'crate' && !it.collected && planar(it, p) < 2.15)
     const target = this.goals.find((it) => !it.collected && !it.gone)
+    const duck = this.run.flock?.ducks.find((d) => d.f === f && !d.slot)
     if (!p.floor) {
       i = this.fly(this.jumpTo || next)
+    } else if (duck && !this.run.profile.data.clothes.includes('sailor')) {
+      i = steer(p, duck.x + 0.667, duck.z + 0.34)
+      i.use = this.run.prompt?.m === duck
     } else if (target && !launch(f) && !f.tags.includes('sink') && temp < 4) {
       i = steer(p, target.x, target.z)
       if (f.tags.includes('ice')) {

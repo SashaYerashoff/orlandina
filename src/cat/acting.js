@@ -488,11 +488,15 @@ export function scrape(p) {
 export function tapGlaze(p) {
   const age = 0.32 - p.paw
   const { d, size } = p.tapBell ?? p.tapVase ?? p.tapStone
-  const k = windowed(age, 0, 0.112, 0.137, 0.32)
-  const right = windowed(age, 0, 0.077, 0.142, 0.318)
   // The cord is narrow enough to strike with the toe pads. The jars and
   // stones are wider, so the sole needs to meet their front surface.
   const surface = p.tapBell ? 0.079 : 0.35921 + (size - 1.034) * 0.219
+  return tapAt(age, d, surface)
+}
+
+export function tapAt(age, d, surface) {
+  const k = windowed(age, 0, 0.112, 0.137, 0.32)
+  const right = windowed(age, 0, 0.077, 0.142, 0.318)
   const advance = (d * 0.995 - surface) / 0.605 - 0.161
   const lift = wave(age, 0, 0.245)
   const feet = [

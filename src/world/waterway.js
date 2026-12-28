@@ -62,21 +62,21 @@ function sluice(wall) {
 
 // A short reach of the canal or Nile. All three wave rings follow the hulls
 // in world coordinates, including when a ferry is carrying the player.
-export function waterway(scene, level) {
+export function waterway(scene, level, flock) {
   if (level.id > 1) return null
   const summer = level.id === 1
-  const near = level.route[level.junction + 6].z - 1.65
-  const far = level.route[level.junction + 14].z - 2
-  const y = summer ? -0.31 : 0.51
+  const { near, far, y, halfWidth } = level.water
   const boats = level.route.filter((f) => f.kind === 'boat')
   const curve = new T.ShaderMaterial({
     fog: true,
+    defines: flock ? { FLEET: 1 } : {},
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.fog),
       t: { value: 0 },
       deep: { value: color(summer ? 0x156784 : 0x145973) },
       shoal: { value: color(summer ? 0x58d4bd : 0x41bdb9) },
       hull: { value: boats.map(() => new T.Vector3()) },
+      fleet: { value: flock ? [new T.Vector3(), ...flock.ducks.map(() => new T.Vector3())] : [] },
     },
     vertexShader: `
       #include <fog_pars_vertex>
@@ -93,6 +93,9 @@ export function waterway(scene, level) {
       uniform vec3 deep,shoal;
       uniform float t;
       uniform vec3 hull[3];
+      #ifdef FLEET
+        uniform vec3 fleet[4];
+      #endif
       void main(){
         vec2 p=water.xz;
         float a=sin(dot(p,vec2(1.42,3.8))+t*1.7);
@@ -108,6 +111,17 @@ export function waterway(scene, level) {
           foam+=smoothstep(.72,.96,sin(r*13.8-3.85*t+.4*c))*exp(-1.32*r);
           shadow+=1.-smoothstep(.0,1.97,r);
         }
+        #ifdef FLEET
+        for(int i=0;i<4;i++){
+          vec2 off=p-fleet[i].xy;
+          float d2=dot(off,off);
+          if(d2<2.4&&fleet[i].z>0.){
+            float r=sqrt(d2)/fleet[i].z;
+            foam+=smoothstep(.41,.89,sin(r*16.36-6.57*t+.36*c))*(1.-smoothstep(.35,1.55,r));
+            shadow+=1.-smoothstep(.19,.879,r);
+          }
+        }
+        #endif
         vec3 col=mix(deep,shoal,.494+.244*wave+.19*sin(p.y*.514+a*.2));
         col=mix(col,deep,min(1.,shadow*.844));
         col+=vec3(.62,.85,.85)*(.773*glow+foam*.715);
@@ -120,7 +134,7 @@ export function waterway(scene, level) {
   })
   const b = new Craft(scene, 0, y, (near + far) / 2)
   const length = near - far
-  const sheet = mesh(b.node, new T.PlaneGeometry(19.2, length), curve)
+  const sheet = mesh(b.node, new T.PlaneGeometry(2 * halfWidth, length), curve)
   sheet.rotation.x = -Math.PI * 0.5
   sheet.receiveShadow = sheet.castShadow = false
   for (const s of [-1, 1]) {
@@ -163,5 +177,10 @@ export function waterway(scene, level) {
     if (!whole.visible) return
     curve.uniforms.t.value = t
     boats.forEach((f, i) => curve.uniforms.hull.value[i].set(f.x, f.z, f.w))
+    if (flock) {
+      const water = curve.uniforms.fleet.value
+      water[0].set(flock.x, flock.z, 1.064)
+      for (const d of flock.ducks) water[1 + d.n].set(d.x, d.z, d.wet ? 0.711 : 0)
+    }
   }
 }

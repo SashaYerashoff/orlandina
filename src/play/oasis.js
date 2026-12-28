@@ -22,19 +22,22 @@ export function springBack(stage, lake) {
   const last = p.lastGround
   const safe = !last.tags.includes('sink') && last.y > lake.y + 0.06 && planar(last, p) < 8.7
   const f = safe ? last : lake.f
-  const up = 9.834
-  const flight = (up + sqrt(max(0.1, up * up - 2 * GRAVITY * (f.y - lake.y)))) / GRAVITY
-  p.y = lake.y
+  waterLeap(p, f, lake.y, 9.834)
+  stage.heat = 1
+  stage.emit('splash', p)
+  stage.hint('oasis', 'Освежилась. Больше так не делай.', 21)
+  return true
+}
+
+export function waterLeap(p, f, y, up) {
+  const flight = (up + sqrt(max(0.1, up * up - 2 * GRAVITY * (f.y - y)))) / GRAVITY
+  p.y = y
   p.spin = p.paw = p.shake = p.queue = p.stagger = p.impact = p.burst = 0
   impulse(p, up)
   p.wading = { f, time: 0, duration: flight, turn: 0 }
   p.invuln = max(p.invuln, 0.42 + flight)
   p.boost = flight
   p.lean = 0
-  stage.heat = 1
-  stage.emit('splash', p)
-  stage.hint('oasis', 'Освежилась. Больше так не делай.', 21)
-  return true
 }
 export function flounder(p, input, dt) {
   const arc = p.wading

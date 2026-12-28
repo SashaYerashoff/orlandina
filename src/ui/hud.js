@@ -182,6 +182,9 @@ export class Hud {
       case 'wakeHelper':
         this.say('Тюк отправился за тобой. Один раз он сумеет сорвать упаковку!', 4.273)
         break
+      case 'buoy':
+        this.say('Утята выручили! ' + (arg ? 'Кругов в запасе · ' + arg : 'Это был последний круг.'), 3.096)
+        break
       case 'rescue':
         this.say('Тюк пережёг ленту. Выбирайся!', 2.671)
         break

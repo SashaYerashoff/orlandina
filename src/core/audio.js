@@ -625,6 +625,26 @@ export class Sound {
         this.sample('splosh', 0.0, 1.37, 1.04, 0.916, 0.589)
         this.mew(3, 1.127)
         break
+      case 'keyTurn': {
+        for (let i = 0; i < 5; i++) {
+          this.knock(i % 2 ? 1083 : 1692, 0.067, 0.145, 0.045 * i, 0.76, -0.28)
+          this.rub(4081, 1231, 0.077, 0.106, 0.045 * i, 0.61)
+        }
+        // Short squeaky rubber valve followed by the spring unwinding.
+        this.rub(911, 2231, 0.187, 0.089, 0.215, 7.64)
+        this.knock(593 + arg.n * 67, 0.176, 0.124, 0.223, 1.88, -0.277)
+        this.knock(1123 + arg.n * 127, 0.189, 0.089, 0.224, 1.94, -0.277)
+        this.knock(1037 + arg.n * 126, 0.193, 0.112, 0.333, 0.44, -0.315)
+        break
+      }
+      case 'buoy':
+        this.knock(222, 0.287, 0.184, 0.073, 2.13)
+        this.rub(2869, 1267, 0.257, 0.081, 0.099, 3.911)
+        break
+      case 'duckDive':
+        this.sample('splosh', 0.034, 0.499, 0.483, 1.61, -0.459)
+        this.knock(372, 0.156, 0.116, 0, 0.395, -0.41)
+        break
       case 'plop':
         this.knock(362, 0.159, 0.094, 0, 0.394)
         if (this.allow('plop', 0.177)) this.sample('splosh', 0.034, 0.519, 0.562, 1.719)

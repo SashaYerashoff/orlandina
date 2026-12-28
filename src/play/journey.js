@@ -1,3 +1,4 @@
+import { harbour, sail, overboard } from './flotilla.js'
 import { approachFrame, stepRoom, leaveRoom } from './inlay.js'
 import { postOffice, airInput, resetMail, stamped } from './airmail.js'
 import { approachBell, bellFound } from './bells.js'
@@ -95,6 +96,7 @@ export class Journey {
     this.p = createPlayer(f.route[this.checkpoint])
     this.p.z += this.checkpoint ? this.p.floor.d / 2 - 0.86 : 1.36
     this.p.invuln = 1.62
+    if (id === 0) this.flock = harbour(this)
     for (const it of f.items) {
       it.collected = !it.ids.some((n) => this.w.parts[n] === MISSING)
       it.delay = 0
@@ -205,6 +207,12 @@ export class Journey {
     if ((this.cooldowns.get(key) || 0) > this.time) return
     this.cooldowns.set(key, this.time + seconds)
     this.emit('hint', text)
+  }
+  wetPaws() {
+    this.tryDry = false
+    if (this.w.wet) return
+    this.w.wet = true
+    this.profile.touch(true)
   }
   changeLives() {
     const d = this.profile.data
@@ -446,9 +454,7 @@ export class Journey {
               p.dry = 1.8
               this.emit('splash', p)
             }
-            this.w.wet = true
-            this.tryDry = false
-            this.profile.touch()
+            this.wetPaws()
           }
           break
         case 'shade':
@@ -563,6 +569,7 @@ export class Journey {
     movePlayer(p, level, this.ending ? {} : i, dt, this.inputEvent)
     if (p.wading && p.floor) flounder(p, i, 0)
     if (level.pools && !p.wading) for (const pool of level.pools) if (springBack(this, pool)) break
+    if (this.flock && !this.sprint && overboard(this)) return
     if (this.id === 3 && missedIce(this, dt)) return
     if (p.y < max(this.id === 2 ? -0.918 : -4.3, p.lastGround.origin.y - 5.01)) {
       if (this.id === 2) {
@@ -576,6 +583,7 @@ export class Journey {
     this.items(dt)
     if (this.id === 2) dig(this)
     this.marks(dt, i)
+    if (this.flock && !this.sprint) sail(this, i, dt)
     if (approachFrame(this, i)) return
     this.enemies(dt, i)
     if (this.sprint) this.sprint.update(this)

@@ -827,12 +827,38 @@ main.overlay {
 }
 .panel.atlas {
   width: 63rem;
+  overflow: clip;
 }
+.atlas .close-btn,
+.atlas h2,
+.atlas .kicker,
+.atlas .commands {
+  flex: none;
+}
+.atlas .stops {
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #9dc2bd69 #0a374055;
+  scrollbar-width: thin;
+  scroll-padding: 0.38rem;
+  padding-bottom: 0.28rem;
+}
+.atlas .chapter {
+  flex: none;
+}
+.atlas .postcard {
+  flex: none;
+}
+
 .atlas .itinerary {
   display: grid;
-  grid-template-columns: 16.5rem auto;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
   gap: 2.1rem;
-  align-items: center;
+  align-items: start;
   text-align: left;
   margin: 0.27rem 0 0;
 }
@@ -1009,7 +1035,8 @@ main.overlay {
     padding: 1.61rem 0.86rem 0.91rem;
   }
   .atlas h2 {
-    font-size: 1.996rem;
+    margin: 0 1.752rem 0.961rem;
+    font-size: min(1.996rem, 6.176vw);
   }
   .chapter {
     grid-template-columns: 2.252rem auto auto;
@@ -1037,7 +1064,8 @@ main.overlay {
 }
 @media (max-height: 544px) and (orientation: landscape) {
   .atlas .itinerary {
-    grid-template-columns: 13.6rem auto;
+    grid-template-columns: 15.42rem minmax(0, 1fr);
+    gap: 1.398rem;
   }
   .chapter {
     padding: 0.49rem;
@@ -1051,6 +1079,109 @@ main.overlay {
   }
 }
 
+@media (max-aspect-ratio: 11/10) and (max-height: 726px) {
+  .panel.atlas .postcard p {
+    display: none;
+  }
+  .atlas .itinerary {
+    gap: 0.743rem;
+  }
+  .panel.atlas .postcard .option {
+    margin-top: 0;
+  }
+  .atlas .commands {
+    margin-top: 0.746rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 658px) {
+  .panel.atlas .postcard .paint {
+    width: 53%;
+  }
+  .atlas .postcard h3 {
+    margin-top: 0.45rem;
+  }
+  .atlas .postcard p {
+    margin-top: 0.126rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 460px) {
+  .panel.atlas .postcard .paint {
+    width: 37%;
+  }
+  .panel.atlas .postcard {
+    gap: 0.184rem;
+  }
+  .atlas .postcard h3 {
+    margin-top: 0.434rem;
+  }
+  .atlas .postcard p {
+    display: none;
+  }
+  .panel.atlas .postcard .option {
+    margin-top: 0.132rem;
+  }
+}
+@media (max-height: 374px) or ((max-aspect-ratio: 11/10) and (max-height:530px)) {
+  .atlas .postcard p {
+    display: none;
+  }
+  .atlas .kicker {
+    display: none;
+  }
+  .panel.atlas h2 {
+    font-size: 1.829rem;
+  }
+}
+/* The eight Riga stops fit at laptop aspect ratios. Shorter screens
+   keep the route links and close button in place while the stops scroll. */
+@media (min-width: 1040px) and (min-aspect-ratio: 11/10) {
+  .atlas h2 {
+    margin-bottom: 0.82rem;
+  }
+  .atlas .chapter {
+    padding-block: 0.302rem;
+  }
+  .atlas .stops {
+    gap: 0.342rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 608px) {
+  .atlas .postcard p {
+    display: none;
+  }
+}
+@media (max-width: 1039px) or (max-height: 640px) or (max-aspect-ratio: 11/10) {
+  .atlas .stops {
+    padding-block: 0.72rem;
+    scroll-padding-block: 0.72rem;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 0.675rem,
+      #000 calc(100% - 0.675rem),
+      transparent
+    );
+  }
+}
+@media (max-width: 728px) {
+  .panel.atlas .postcard .option {
+    padding-inline: 0.352em;
+    gap: 0.424rem;
+  }
+  .panel.atlas .postcard .option.selected:before,
+  .panel.atlas .postcard .option.selected:after {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .panel.atlas .postcard .option {
+    font-size: 0.918rem;
+  }
+  .panel.atlas .postcard .paint {
+    width: 5.11rem;
+    margin-right: 0.6rem;
+  }
+}
 .panel.easel {
   overflow: visible;
   padding: 0.826rem;

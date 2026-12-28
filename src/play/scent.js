@@ -45,12 +45,18 @@ export function sniff(stage) {
   }
   for (const it of level.items) consider(it)
   for (const m of level.markers) if (m.type === 'chair' || m.type === 'clothing') consider(m)
+  // A wind-up key only leaves a scent on this part of the canal.
+  // Don't spoil a side quest by calling the cat across the whole city.
+  if (stage.flock && !stage.sprint && !stage.flight && p.lastGround?.leg >= 7 && p.lastGround.leg <= 14) {
+    for (const d of stage.flock.ducks) if (abs(p.z - d.z) < 16) consider(d)
+  }
   if (!target) {
     if (!stage.w.boss) return tag(level.last, 'Золотая деталь', 'star', 1.567)
     return null
   }
   const index = target.prev?.index ?? target.f.branchOf ?? target.f.index
   const chapter = sections(profile, id, level).findLast((c) => c.index <= index)
+  if (target.type === 'duck') return { ...tag(target, 'Заводной утёнок', 'paw', 1.398), chapter }
   // An unopened side room is reached by the switch first. Never send
   // someone into a wall that has to move out of the way.
   const lock = level.markers.find((m) => m.seal && !m.open && m.to === target.f)

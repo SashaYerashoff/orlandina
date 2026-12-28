@@ -1,3 +1,4 @@
+import { duckParade } from '../art/duck.js'
 import { bedside } from '../art/folio.js'
 import { cutGlass } from '../art/rose.js'
 import { souvenirs } from '../art/belltower.js'
@@ -67,6 +68,7 @@ export class LoftView {
       a.marks.find((m) => m.type === 'nightBook'),
       profile,
     )
+    if (stage.toys) this.line = duckParade(scene, stage)
     this.gallery = gallery(scene, a, profile)
     cutGlass(scene, a.portals, profile)
     this.souvenirs = souvenirs(scene, stage)
@@ -105,6 +107,7 @@ export class LoftView {
     this.tome(profile.data.settings.motion ? t : 0)
     this.objects.step(profile)
     this.gallery(stage)
+    this.line?.(t)
     this.souvenirs(t)
     this.case(stage)
     this.deck(stage.deck)

@@ -1,3 +1,4 @@
+import { toys, march } from './flotilla.js'
 import { hidingPrompt } from './cardboard.js'
 import { bellFound } from './bells.js'
 import { sideA, wax, switchRecord, rewind } from './records.js'
@@ -144,6 +145,7 @@ export class Loft {
     this.chairsDown = -1
     this.deck = wax(a.marks.find((m) => m.type === 'gramophone'))
     this.cabinet = hinges(this)
+    this.toys = toys(profile)
     this.items = roomPickups(profile)
     const p = this.p
     p.x = returnId >= 0 ? PORTALS[returnId] : -0.18
@@ -233,6 +235,7 @@ export class Loft {
     swipe(this, i, dt)
     const keys = p.caper ? {} : i
     movePlayer(p, level, keys, dt, this.emit)
+    march(this, i, dt)
     if (p.caper) return
     confer(this, i, dt)
     if (p.y < -0.53) spawn(p, level.floor)

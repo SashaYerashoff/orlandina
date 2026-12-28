@@ -95,8 +95,21 @@ function hull(b, upper, f, id) {
     if (id === 0) {
       for (const h of [-0.24, 0.39])
         a.put('hoop', 0xff6435, h * d, -0.287, 0.193, 0.696, 0.695, 0.765, 0, 'glaze')
-      a.post(iron, [-0.39 * d, -0.08, 0.111], [-0.39 * d, 1.203, 0.111], 0.078)
-      a.put('berry', cream, -0.39 * d, 1.2, 0.111, 0.269, 0.373, 0.271, 0, 'bulb')
+      // Short red port light keeps the winding key clear in silhouette.
+      const lamp = s === -1 ? 0.236 : 1.203
+      a.post(iron, [-0.39 * d, -0.08, 0.111], [-0.39 * d, lamp, 0.111], 0.078)
+      a.put(
+        'berry',
+        s === -1 ? 0xff4229 : cream,
+        -0.39 * d,
+        lamp,
+        0.111,
+        0.269,
+        s === -1 ? 0.191 : 0.373,
+        0.271,
+        0,
+        'bulb',
+      )
     }
     if (id === 1) {
       for (let j = -1; j <= 1; j++) {

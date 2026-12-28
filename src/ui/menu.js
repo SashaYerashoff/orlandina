@@ -407,7 +407,7 @@ export function bookScreen(profile, page, controls, stage, stampId) {
         const isOn = id === p.outfit
         const available = !id || p.clothes.includes(id)
         const name = CLOTHES[id]?.[0] ?? 'Без одежды'
-        const found = id === 'panama' ? 'Египет' : 'Лапландия'
+        const found = id === 'sailor' ? 'Утята на канале в Риге' : id === 'panama' ? 'Египет' : 'Лапландия'
         const detail =
           id === 'panama'
             ? 'Защищает от солнца'
@@ -583,6 +583,7 @@ export function routeScreen(profile, id, stage) {
           '</i>' +
           '<span><b>' +
           c.name +
+          (c.ducks != null ? ' · Утята ' + c.ducks + '/3' : '') +
           '</b>' +
           (c.clue ? '<small>' + c.clue + '</small>' : '') +
           (c.window
@@ -860,7 +861,7 @@ export class Menu {
       this.lastDevice = this.controls.device
       this.element.querySelector('.keys').innerHTML = controlRows(this.controls)
     }
-    const panel = this.panel
+    const panel = this.page === 'atlas' ? this.panel?.querySelector('.stops') : this.panel
     const rightStick = this.controls.camera.y
     if (panel && rightStick && dt)
       panel.scrollTop += rightStick * dt * Math.max(420, panel.clientHeight * 1.56)

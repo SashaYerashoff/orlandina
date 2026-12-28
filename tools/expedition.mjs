@@ -125,6 +125,27 @@ try {
   )
   await page.setViewportSize({ width: 390, height: 844 })
   await select('atlas-0')
+  // Focusing the final unlocked flag should scroll the stops, while the
+  // close control and the other route choices remain available.
+  const finalStop = page.locator('.stops .chapter:not(:disabled)').last()
+  await finalStop.focus()
+  await page.waitForFunction(() => document.querySelector('.atlas .stops')?.scrollTop > 0)
+  assert.ok(
+    await finalStop.evaluate((btn) => {
+      const panel = btn.closest('.atlas')
+      const box = panel.getBoundingClientRect()
+      return [
+        btn,
+        panel.querySelector('.close-btn'),
+        panel.querySelector('h2'),
+        panel.querySelector('.find-secret'),
+      ].every((el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.top >= box.top && rect.bottom <= box.bottom
+      })
+    }),
+  )
+  await snap('canal-end')
   await select('ways-0')
   await snap('small-chart')
   await select('seek-0-mail2')

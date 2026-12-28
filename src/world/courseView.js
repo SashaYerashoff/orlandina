@@ -1,3 +1,4 @@
+import { flotilla, windPose } from '../art/duck.js'
 import { InnerHall } from './behind.js'
 import { sideFrame } from '../art/rose.js'
 import { pace } from '../art/pace.js'
@@ -52,11 +53,12 @@ export class CourseView {
       site = level.site
     const scene = (this.scene = new T.Scene())
     this.air = outdoors(scene, site, quality, level.yard)
-    this.waterway = waterway(scene, level)
+    this.waterway = waterway(scene, level, stage.sprint ? null : stage.flock)
     this.weather = new Weather(scene, site.id, quality, level)
     this.world = []
     this.shadows = []
     this.props = []
+    if (stage.flock && !stage.sprint) this.props.push(flotilla(scene, stage))
     if (stage.sprint) this.props.push(pace(scene, stage))
     this.enemies = []
     this.shade = actorShade(scene, cat)
@@ -201,6 +203,8 @@ export class CourseView {
       this.drops?.splash(arg, this.stage.time)
       this.pond?.wake(arg.x, arg.z, this.stage.time, 0.597)
     }
+    if (name === 'duckDive')
+      this.drops.burst(this.stage.time, arg.x, arg.y, arg.z, 34, 0.743, 0.771, -0.643, -0.15)
     if (name === 'plop') {
       const t = this.stage.time
       this.pond?.wake(arg.x, arg.z, t)
@@ -325,7 +329,7 @@ export class CourseView {
           }
         : intro
           ? prowl(t, entry, level.id)
-          : null,
+          : windPose(stage),
     )
     this.company.step(t, p, dt, cat)
     this.shade(p, level.surfaces)

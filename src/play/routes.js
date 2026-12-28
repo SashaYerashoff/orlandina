@@ -1,6 +1,6 @@
 import { frameDoor } from './inlay.js'
 import { makeLanes, flightMotion, resetMail } from './airmail.js'
-import { districts, distribute, drift } from './districts.js'
+import { districts, distribute, drift, river } from './districts.js'
 import { bellWalk, moveWalk } from './bells.js'
 import { padded } from './upholstery.js'
 import { train } from './rail.js'
@@ -411,6 +411,7 @@ export function makeCourse(id) {
     walk,
     junction,
     lanes,
+    water: river(id, route, junction),
     door,
     yard:
       id === 3
