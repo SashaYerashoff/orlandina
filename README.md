@@ -4,9 +4,7 @@
 
 Приключенческий 3D-платформер по замыслу Сони. В рижской мансарде живут две кошки, четыре картины и одна очень неудачно расположенная полка.
 
-**[Последний опубликованный выпуск · Orlandina.html](https://github.com/SashaYerashoff/orlandina/releases/latest/download/Orlandina.html)**
-
-В этой ветке игру с расширенными маршрутами можно открыть прямо из [release/Orlandina.html](release/Orlandina.html).
+**[Скачать игру для компьютера · Orlandina.html, 42 МБ](https://github.com/SashaYerashoff/orlandina/releases/latest/download/Orlandina.html)**
 
 ## Запуск
 
